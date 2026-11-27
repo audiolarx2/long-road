@@ -1,0 +1,100 @@
+// The road from Bag End to Mount Doom, following the book's route.
+// km = cumulative distance from Bag End (approximate, path distance ~2,863 km).
+// date = Shire Reckoning date of the year 3018/3019 when Frodo was there (from the book's timeline).
+// region drives the scenery. Descriptions are original summaries.
+window.ROUTE = [
+  // ---- The Shire ----
+  {km:0,    date:"22–23 Sep", region:"shire",  name:"Bag End", text:"A birthday party ends and a quiet hillside home is sold. Frodo shoulders a pack and steps out under the stars with Sam and Pippin."},
+  {km:6,    date:"23 Sep",    region:"shire",  name:"Hobbiton Hill", text:"One last look back at the lit windows of Hobbiton across the Water before the lane bends away."},
+  {km:25,   date:"24 Sep",    region:"shire",  name:"Green Hill Country", text:"A first night camped under a fir. Something on horseback sniffs along the lane, and the hobbits hide in the bank."},
+  {km:45,   date:"24 Sep",    region:"shire",  name:"Woody End", text:"Singing in the dark: a company of High Elves heading west takes the hobbits in for the night. Their leader gives a warning."},
+  {km:62,   date:"25 Sep",    region:"shire",  name:"Across country to Stock", text:"A shortcut through thickets and a reed-filled stream, avoiding the road. It takes far longer than planned."},
+  {km:72,   date:"25 Sep",    region:"shire",  name:"Bamfurlong", text:"Farmer Maggot's farm. Old grudges about stolen mushrooms are forgiven, and supper ends with a basket for the road."},
+  {km:82,   date:"25 Sep",    region:"shire",  name:"Bucklebury Ferry", text:"Merry waits with the ferry. On the far bank a dark shape stoops at the landing stage, too late."},
+  {km:88,   date:"25–26 Sep", region:"shire",  name:"Crickhollow", text:"A cosy house in Buckland. Frodo's friends confess they know about the Ring and won't let him go alone."},
+  // ---- The Old Forest and the Downs ----
+  {km:94,   date:"26 Sep",    region:"forest", name:"The High Hay", text:"A tunnel under the great hedge of Buckland. The gate clangs shut behind them."},
+  {km:104,   date:"26 Sep",    region:"forest", name:"The Old Forest", text:"Trees that lean, whisper and shift. Every path seems to slide south toward the river."},
+  {km:116,  date:"26 Sep",    region:"forest", name:"Old Man Willow", text:"A drowsy afternoon by the Withywindle and a willow that swallows two hobbits. A merry voice comes singing up the bank."},
+  {km:124,  date:"26–28 Sep", region:"forest", name:"Tom Bombadil's House", text:"Lamps, yellow cream and honeycomb. Two nights of rain, stories and rest with a host who cannot be troubled by the Ring."},
+  {km:150,  date:"28 Sep",    region:"downs",  name:"The Barrow-downs", text:"Fog over grassy mounds and standing stones. A cold voice in a tomb, and a rescue answered by song."},
+  {km:180,  date:"28 Sep",    region:"downs",  name:"The East Road", text:"Back on the old road at last, with ancient blades from the barrow tucked into their belts."},
+  // ---- Bree and the Wild ----
+  {km:217,  date:"29 Sep",    region:"bree",   name:"Bree", text:"The Prancing Pony: a crowded common room, a song on a table, and a ring that slips onto a finger. A ranger called Strider offers help."},
+  {km:235,  date:"30 Sep",    region:"wild",   name:"The Chetwood", text:"Leaving Bree by back ways with a borrowed pony, Bill. The trees close in and the road is left behind."},
+  {km:290,  date:"1–3 Oct",   region:"marsh",  name:"Midgewater Marshes", text:"Days of reeds and stinking pools, with midges by day and crickets all night. Flashes of light flicker on the hills ahead."},
+  {km:360,  date:"4–5 Oct",   region:"wild",   name:"The Weather Hills", text:"A line of bare hills runs north. Strider keeps to the hidden paths along their western side."},
+  {km:397,  date:"6 Oct",     region:"wild",   name:"Weathertop", text:"A ruined watchtower on a bald hilltop. In the dell below, five shadows close in, and a cold blade wounds Frodo."},
+  {km:460,  date:"7–12 Oct",  region:"wild",   name:"The Lone-lands", text:"A slow march east with Frodo growing weaker. Strider gathers a herb of kings to ease the wound."},
+  {km:505,  date:"13 Oct",    region:"wild",   name:"The Last Bridge", text:"Three stone arches over the Hoarwell. A pale green stone lies on the bridge, left by a friend."},
+  {km:560,  date:"14–17 Oct", region:"troll",  name:"The Trollshaws", text:"Wooded hills and old ruins. In a clearing stand three trolls turned to stone, still from an adventure of Bilbo's."},
+  {km:600,  date:"18 Oct",    region:"wild",   name:"Glorfindel on the Road", text:"Bells on a white horse: an Elf-lord from Rivendell has ridden out to find them. Frodo rides on alone."},
+  {km:725,  date:"20 Oct",    region:"wild",   name:"Ford of Bruinen", text:"A desperate gallop to the river. The water rises in a flood of white horses and sweeps the nine riders away."},
+  {km:737,  date:"20 Oct–25 Dec", region:"rivendell", name:"Rivendell", text:"The Last Homely House. Frodo wakes healed, Bilbo is there, and at the Council he offers to take the Ring to the fire. Nine walkers set out."},
+  // ---- Over and under the Misty Mountains ----
+  {km:850,  date:"late Dec",  region:"hills",  name:"South along the Mountains", text:"Night marches through empty, broken country, with the peaks always on their left."},
+  {km:1000,  date:"8 Jan",     region:"hills",  name:"Hollin", text:"A land of holly trees and old elven ruins, strangely silent. Flocks of crows sweep overhead, spying."},
+  {km:1110,  date:"11–12 Jan", region:"snow",   name:"Caradhras", text:"Climbing toward the Redhorn Gate. A snowstorm and falling rocks drive the company back down the mountain."},
+  {km:1180, date:"13 Jan",    region:"hills",  name:"Wolves of Hollin", text:"A night ringed by wolves on a hilltop. Fire and blades hold them off until the dawn."},
+  {km:1225, date:"13 Jan",    region:"hills",  name:"The Walls of Moria", text:"Following a dried-up stream to a dark lake at the foot of sheer cliffs. Bill the pony is sent home."},
+  {km:1240, date:"13 Jan",    region:"moria",  name:"The West-gate", text:"Silver lines on bare rock and a riddle about a friend. As the doors open, long arms reach from the pool."},
+  {km:1295, date:"14 Jan",    region:"moria",  name:"Twenty-first Hall", text:"A night in a vast pillared hall. A beam of light falls from a high shaft through the dark."},
+  {km:1300, date:"15 Jan",    region:"moria",  name:"Chamber of Mazarbul", text:"A tomb and a torn book of records tell how the dwarves' return to their old kingdom ended. Drums start below."},
+  {km:1310, date:"15 Jan",    region:"moria",  name:"Bridge of Khazad-dûm", text:"A narrow stone bridge over a chasm of fire. Gandalf stands alone against a shadow of flame and falls."},
+  {km:1320, date:"15 Jan",    region:"hills",  name:"The Dimrill Stair", text:"Out through the East-gate into daylight, grieving. Frodo and Sam look into a still lake that shows only stars."},
+  {km:1370, date:"15 Jan",    region:"lorien", name:"Nimrodel", text:"A falling stream that sounds like a voice. The company wades its cold water and sleeps in a tree."},
+  {km:1440, date:"16 Jan",    region:"lorien", name:"Cerin Amroth", text:"A green hill crowned by two rings of trees, where winter never comes. Frodo touches living bark."},
+  {km:1480, date:"17 Jan–16 Feb", region:"lorien", name:"Caras Galadhon", text:"A city of lamps in giant silver-barked trees. The Lady's mirror shows what was, what is, and what may yet be."},
+  // ---- Down the Great River ----
+  {km:1500, date:"16 Feb",    region:"river",  name:"The Great River", text:"Three grey boats, cloaks that blend with leaf and stone, and lembas for the road. The Anduin carries them south."},
+  {km:1700, date:"17–20 Feb", region:"river",  name:"The Brown Lands", text:"Bare banks of withered country slip past for days. Something is following the boats on a floating log."},
+  {km:1950, date:"23 Feb",    region:"river",  name:"Sarn Gebir", text:"Rapids in the dark and orc arrows from the eastern bank. Legolas brings down a winged shape in the sky."},
+  {km:2000, date:"24 Feb",    region:"river",  name:"The Portage", text:"The boats are carried along an old path past the rapids, through fog and wet rocks."},
+  {km:2060, date:"25 Feb",    region:"river",  name:"The Argonath", text:"Two giant stone kings with raised hands guard the river. Strider stands tall in his boat as they pass."},
+  {km:2090, date:"25 Feb",    region:"river",  name:"Nen Hithoel", text:"A wide grey lake. Ahead, the roar of the falls of Rauros and the island rock of Tol Brandir."},
+  {km:2107, date:"26 Feb",    region:"river",  name:"Amon Hen", text:"The Fellowship breaks. Frodo climbs the Hill of Seeing, then takes a boat east alone, but Sam will not be left."},
+  // ---- Frodo and Sam alone ----
+  {km:2150, date:"27 Feb–1 Mar", region:"rocks", name:"The Emyn Muil", text:"A maze of sharp grey ridges. A rope from Lórien, a storm, and a long descent down a cliff."},
+  {km:2165, date:"29 Feb",    region:"rocks",  name:"Sméagol Tamed", text:"The creature that has been following is caught. He swears on the Ring to guide them."},
+  {km:2260, date:"2–3 Mar",   region:"marsh",  name:"The Dead Marshes", text:"Candle-lights flicker over the pools, and faces lie under the water. Gollum leads them through, one step at a time."},
+  {km:2320, date:"4 Mar",     region:"waste",  name:"The Desolation", text:"Slag heaps and poisoned pools before the gates of the Black Land. Nothing grows."},
+  {km:2350, date:"5 Mar",     region:"waste",  name:"The Black Gate", text:"The Morannon is shut and watched. Gollum begs Frodo to take another, secret way south."},
+  {km:2440, date:"6–7 Mar",   region:"ithilien", name:"Ithilien", text:"A green, fragrant country of herbs and woods. Sam stews two rabbits, and rangers of Gondor find the smoke."},
+  {km:2470, date:"7 Mar",     region:"ithilien", name:"The Oliphaunt", text:"A battle in the woods, and a beast as big as a house crashes past. Sam's old rhyme turns out to be true."},
+  {km:2480, date:"7–8 Mar",   region:"ithilien", name:"Henneth Annûn", text:"A hidden cave behind a sunset waterfall. Faramir learns the secret and lets them go."},
+  {km:2540, date:"10 Mar",    region:"ithilien", name:"The Crossroads", text:"A beheaded statue of a king. A last ray of sun lights a crown of flowers on its fallen head."},
+  // ---- Into Mordor ----
+  {km:2580, date:"10 Mar",    region:"morgul", name:"Minas Morgul", text:"A pale, glowing city and a bridge lined with poisonous white flowers. An army marches out as they climb past."},
+  {km:2590, date:"10–11 Mar", region:"morgul", name:"The Straight Stair", text:"Steps cut into the cliff, so steep they climb like a ladder."},
+  {km:2600, date:"11–12 Mar", region:"morgul", name:"The Winding Stair", text:"A long twisting ascent. Sam wonders what kind of tale they have fallen into."},
+  {km:2608, date:"12–13 Mar", region:"lair",   name:"Shelob's Lair", text:"A reeking tunnel and choking dark. A star-glass blazes, Sting cuts the webs, and Sam fights the guardian alone."},
+  {km:2615, date:"13–14 Mar", region:"morgul", name:"Tower of Cirith Ungol", text:"Sam carries the Ring into a tower of fighting orcs, sings in the dark, and finds his master."},
+  {km:2680, date:"15–18 Mar", region:"mordor", name:"The Morgai", text:"A narrow valley of thorns behind the mountain wall. A trickle of water and a star glimpsed through the clouds."},
+  {km:2740, date:"19–21 Mar", region:"mordor", name:"Road to the Isenmouthe", text:"Forced to march in a line of orcs, until a crash at the gates lets them roll free into the dark."},
+  {km:2810, date:"22–24 Mar", region:"mordor", name:"Plains of Gorgoroth", text:"Ash, thirst and a dragging weight. They throw away everything they can spare. When Frodo can't go on, Sam carries him."},
+  {km:2863, date:"25 Mar",    region:"doom",   name:"Mount Doom", text:"The Cracks of Doom. At the edge, the quest ends in fire. The long road home can begin."}
+];
+
+// Scenery palettes per region (all original, procedural).
+window.REGIONS = {
+  shire:    {label:"The Shire", sky:["#8ec3e3","#eef2d6"], sun:"#fff6c8", far:{type:"hills",color:"#8fb878",amp:.10,base:.58}, mid:{type:"hills",color:"#6c9a53",amp:.06,base:.70}, trees:{type:"round",color:"#3f6a33",every:120,chance:.6}, ground:"#4f7d3c", particles:"pollen", extra:"smials"},
+  forest:   {label:"The Old Forest", sky:["#6d877f","#b9c6ae"], far:{type:"hills",color:"#566b56",amp:.05,base:.48}, mid:{type:"hills",color:"#3c5039",amp:.04,base:.62}, trees:{type:"gnarled",color:"#263524",every:60,chance:.95}, ground:"#33452d", particles:"mist"},
+  downs:    {label:"The Barrow-downs", sky:["#9aa6a8","#d8dccd"], far:{type:"hills",color:"#8a9a7c",amp:.14,base:.55}, mid:{type:"hills",color:"#6e8360",amp:.1,base:.68}, trees:{type:"stones",color:"#4a4f4a",every:160,chance:.5}, ground:"#5b7148", particles:"mist"},
+  bree:     {label:"Bree-land", sky:["#3c4a6b","#e0a874"], sun:"#ffd49a", far:{type:"hills",color:"#5f6a74",amp:.12,base:.52}, mid:{type:"hills",color:"#46523f",amp:.05,base:.66}, trees:{type:"houses",color:"#2c2a26",every:110,chance:.7}, ground:"#4a5236", particles:"fireflies"},
+  wild:     {label:"Eriador", sky:["#5b6d8c","#d9b48a"], far:{type:"mountains",color:"#6a6e7c",amp:.18,base:.52,snow:false}, mid:{type:"hills",color:"#4e5946",amp:.08,base:.67}, trees:{type:"pine",color:"#2b3a31",every:140,chance:.45}, ground:"#4c4d3a", particles:"wind"},
+  troll:    {label:"The Trollshaws", sky:["#576a80","#c9b79a"], far:{type:"hills",color:"#5c6660",amp:.16,base:.5}, mid:{type:"hills",color:"#3f4c3c",amp:.1,base:.64}, trees:{type:"pine",color:"#25342b",every:70,chance:.8}, ground:"#3e4534", particles:"wind", extra:"trolls"},
+  rivendell:{label:"Rivendell", sky:["#1f2b55","#9fb2d8"], stars:true, far:{type:"mountains",color:"#4f5d82",amp:.3,base:.5,snow:true}, mid:{type:"cliffs",color:"#2e4250",amp:.2,base:.55}, trees:{type:"pine",color:"#1f3a36",every:80,chance:.7}, ground:"#2f5242", particles:"fireflies", extra:"falls"},
+  hills:    {label:"The Misty Mountains", sky:["#8aa0b8","#dfe6ec"], far:{type:"mountains",color:"#7f8ea3",amp:.34,base:.48,snow:true}, mid:{type:"hills",color:"#5c6a62",amp:.1,base:.66}, trees:{type:"holly",color:"#2c4433",every:130,chance:.5}, ground:"#55624d", particles:"wind"},
+  snow:     {label:"Caradhras", sky:["#9aa9ba","#e9eef3"], far:{type:"mountains",color:"#8d9bb0",amp:.38,base:.45,snow:true}, mid:{type:"mountains",color:"#b6c2d0",amp:.15,base:.62,snow:true}, trees:null, ground:"#e4eaf1", particles:"snow"},
+  moria:    {label:"Moria", sky:["#060709","#14161b"], dark:true, far:{type:"pillars",color:"#191c22",every:140}, mid:{type:"pillars",color:"#23272e",every:230}, trees:null, ground:"#1d2026", particles:"dust", glow:"#f2c46b"},
+  lorien:   {label:"Lothlórien", sky:["#b9cf9a","#f6e7ae"], sun:"#fff3c4", far:{type:"trunks",color:"#d7d3bd",every:90}, mid:{type:"hills",color:"#9a8c3a",amp:.03,base:.7}, trees:{type:"mallorn",color:"#d6a93a",every:150,chance:.85}, ground:"#7b8a3a", particles:"goldleaves"},
+  river:    {label:"The Great River", sky:["#7f9fbd","#e2e8e2"], far:{type:"hills",color:"#7b8a80",amp:.12,base:.5}, mid:{type:"water",color:"#4e7189",base:.66}, trees:{type:"reeds",color:"#4f5f3c",every:50,chance:.6}, ground:"#5b6b45", particles:"sparkle", extra:"boat"},
+  rocks:    {label:"The Emyn Muil", sky:["#6f7782","#c2c1b4"], far:{type:"mountains",color:"#6b6a66",amp:.16,base:.52,snow:false}, mid:{type:"mountains",color:"#4f4e4a",amp:.14,base:.62,snow:false}, trees:{type:"rocks",color:"#3d3c39",every:90,chance:.6}, ground:"#55524b", particles:"rain"},
+  marsh:    {label:"The Marshes", sky:["#6f746c","#bfbca5"], far:{type:"hills",color:"#6a6b5e",amp:.03,base:.56}, mid:{type:"water",color:"#3c4639",base:.68}, trees:{type:"deadtree",color:"#2e2f27",every:120,chance:.6}, ground:"#45473a", particles:"marshlights"},
+  waste:    {label:"The Desolation", sky:["#4b4a4c","#9d8f7f"], far:{type:"mountains",color:"#2f2c2d",amp:.3,base:.5,snow:false}, mid:{type:"hills",color:"#4d4741",amp:.1,base:.66}, trees:{type:"slag",color:"#38332f",every:150,chance:.6}, ground:"#4a443d", particles:"ash", extra:"gate"},
+  ithilien: {label:"Ithilien", sky:["#e0a56b","#f7deb0"], sun:"#fff0c0", far:{type:"mountains",color:"#5a5160",amp:.2,base:.5,snow:false}, mid:{type:"hills",color:"#6b7a45",amp:.07,base:.66}, trees:{type:"cedar",color:"#3f5130",every:100,chance:.75}, ground:"#5d6b37", particles:"pollen"},
+  morgul:   {label:"Morgul Vale", sky:["#141a1c","#3c4a48"], dark:true, far:{type:"mountains",color:"#1f2826",amp:.32,base:.46,snow:false}, mid:{type:"cliffs",color:"#151c1b",amp:.25,base:.55}, trees:null, ground:"#1c2321", particles:"mist", glow:"#a8e0cf", extra:"morgul"},
+  lair:     {label:"Shelob's Lair", sky:["#040404","#0b0a0a"], dark:true, far:{type:"webs",color:"#2a2a2a"}, mid:null, trees:null, ground:"#121111", particles:"dust", glow:"#cfe6ff"},
+  mordor:   {label:"Mordor", sky:["#1d0a08","#7a2a15"], far:{type:"mountains",color:"#2b1715",amp:.24,base:.5,snow:false}, mid:{type:"mountains",color:"#1d100e",amp:.1,base:.64,snow:false}, trees:{type:"thorns",color:"#170c0b",every:110,chance:.5}, ground:"#24130f", particles:"embers", extra:"volcano", rim:"rgba(255,140,80,.8)"},
+  doom:     {label:"Mount Doom", sky:["#1a0503","#a3371a"], far:{type:"mountains",color:"#221110",amp:.1,base:.62,snow:false}, mid:null, trees:{type:"thorns",color:"#170b09",every:180,chance:.3}, ground:"#2a120c", particles:"embers", extra:"volcanoNear", rim:"rgba(255,140,80,.9)"}
+};

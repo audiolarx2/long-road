@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Long Road">
+<meta name="theme-color" content="#111613">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
+</head><body>
+<title>The Long Road</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:wght@400;500;700&family=Alegreya:ital@1&display=swap">
+<style>
+/* Layout: one phone column. A living scene on top, the numbers under it, then the road as a list. Deliberately one dark "night road" look. */
+:root{
+  --bg:#111613; --panel:#192019; --line:#2b352b; --fg:#ece6d4; --muted:#a3a893; --gold:#d9b45b; --ember:#e06a3b; --ok:#8fbf73;
+  --display:"Uncial Antiqua", "Papyrus", Georgia, serif;
+  --body:"Alegreya Sans", "Avenir Next", system-ui, sans-serif;
+  --story:"Alegreya", Georgia, serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:16px;line-height:1.45;margin:0;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.scene{position:relative;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));height:min(46vh,340px);min-height:240px;overflow:hidden;border-bottom:1px solid var(--line)}
+.scene canvas{display:block;width:100%;height:100%}
+.scene .place{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:16px;top:12px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.place .region{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.place h1{font-family:var(--display);font-weight:400;font-size:clamp(24px,7vw,32px);line-height:1.1;margin:0;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55);text-wrap:balance}
+.preview-tag{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:10px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;font-size:13px;padding:4px 12px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
+.stat{background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .v small{font-size:14px;font-weight:500;color:var(--muted);margin-left:3px}
+.stat .s{font-size:13px;color:var(--muted)}
+
+.track{margin-top:18px}
+.track svg{width:100%;height:auto;display:block;overflow:visible}
+.track .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
+
+.next{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.next .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.next h2{font-family:var(--display);font-weight:400;font-size:21px;margin:0}
+.next p{margin:0;font-family:var(--story);font-style:italic;color:#d9d3c0}
+.bar{height:8px;border-radius:99px;background:#0c100d;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#f0d58e);border-radius:99px}
+.next .meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+h3{font-family:var(--display);font-weight:400;font-size:20px;margin:30px 0 10px;color:var(--gold)}
+.road{list-style:none;margin:0;padding:0;position:relative}
+.road::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.road li{position:relative;padding:0 0 14px 30px}
+.road li::before{content:"";position:absolute;left:3px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid #4a5446}
+.road li.done::before{background:var(--gold);border-color:var(--gold)}
+.road li.here::before{background:var(--bg);border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,180,91,.25)}
+.road .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.road .nm{font-weight:700}
+.road .km{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;white-space:nowrap}
+.road .dt{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.road .tx{font-size:14px;color:#c9c4b2;margin-top:2px}
+.road li:not(.done):not(.here) .nm{color:#bdb8a6}
+.road li:not(.done):not(.here) .tx{display:none}
+.road li.open .tx{display:block!important}
+.road li .nm{background:none;border:0;padding:0;text-align:left}
+.road .sec{padding-left:30px;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:6px 0 10px}
+.road .sec::before{display:none}
+
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.panel p{margin:0;color:#cfc9b6;font-size:15px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--gold);color:#1b1608;border:0;border-radius:10px;padding:10px 14px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.warn{background:transparent;color:var(--ember);border:1px solid #5a2a1c}
+input[type=number],input[type=date]{background:#0d110e;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:9.5em}
+input[type=range]{width:100%;accent-color:var(--gold)}
+code{background:#0d110e;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:13px;word-break:break-all}
+.log{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums;font-size:14px}
+.log li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);gap:12px}
+.log li:last-child{border-bottom:0}
+.log .d{color:var(--muted)}
+.plus{color:var(--ok)}
+.muted{color:var(--muted);font-size:13px}
+
+.toast{position:fixed;inset:0;background:rgba(6,8,6,.78);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px));z-index:20}
+.card{max-width:440px;width:100%;background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow:auto}
+.card .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.card h2{font-family:var(--display);font-weight:400;margin:0;font-size:26px}
+.card p{margin:0;font-family:var(--story);font-style:italic}
+.card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <div class="scene" id="scene">
+    <canvas id="cv" aria-label="A hobbit walking through the current landscape"></canvas>
+    <div class="place"><span class="region" id="regionName">The Shire</span><h1 id="placeName">Bag End</h1></div>
+    <div class="preview-tag" id="previewTag" hidden>Previewing</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="k">Walked</span><span class="v" id="walked">0<small>km</small></span><span class="s" id="pct">0% of the way</span></div>
+    <div class="stat"><span class="k">To Mount Doom</span><span class="v" id="left">2,863<small>km</small></span><span class="s" id="stops">0 of 63 places</span></div>
+  </div>
+
+  <div class="track" id="track"></div>
+
+  <div class="next" id="nextCard">
+    <span class="lbl">Next stop</span>
+    <h2 id="nextName">Hobbiton Hill</h2>
+    <p id="nextText" hidden></p>
+    <div class="bar"><i id="nextBar" style="width:0"></i></div>
+    <span class="meta" id="nextMeta"></span>
+  </div>
+
+  <h3>Where Frodo is now</h3>
+  <div class="panel"><p id="hereText" style="font-family:var(--story);font-style:italic"></p><span class="muted" id="hereDate"></span></div>
+
+  <h3>Explore the road</h3>
+  <div class="panel">
+    <p>Drag to see any point of the journey. This doesn't change your progress.</p>
+    <input type="range" id="explore" min="0" max="2863" step="1" value="0" aria-label="Explore the road by kilometre">
+    <div class="row2"><span class="muted" id="exploreKm">0 km</span><button class="btn ghost" id="exploreBack" hidden>Back to my progress</button></div>
+  </div>
+
+  <h3>The road</h3>
+  <ol class="road" id="road"></ol>
+
+  <h3>Syncs</h3>
+  <div class="panel">
+    <ul class="log" id="log"></ul>
+    <span class="muted" id="logEmpty">No syncs yet. Run your Shortcut, or enter a total below.</span>
+  </div>
+
+  <h3>Settings</h3>
+  <div class="panel">
+    <p>Your Shortcut opens this page with your total kilometres since your start date. You can also type a total here.</p>
+    <div class="row2"><input type="number" id="manualKm" min="0" step="0.1" inputmode="decimal" placeholder="Total km" aria-label="Total kilometres walked"><button class="btn" id="saveKm">Save total</button></div>
+    <p class="muted">Shortcut link: <code id="syncUrl"></code></p>
+    <div class="row2"><button class="btn ghost" id="copyUrl">Copy link</button><span class="muted" id="copied"></span></div>
+    <div class="row2"><button class="btn warn" id="reset">Start over</button><button class="btn warn" id="resetYes" hidden>Yes, erase my progress</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="toastTitle">
+    <span class="lbl" id="toastLbl">New milestone</span>
+    <h2 id="toastTitle"></h2>
+    <p id="toastText"></p>
+    <ul id="toastList"></ul>
+    <button class="btn" id="toastOk">Onward</button>
+  </div>
+</div>
+
+<script>
+// The road from Bag End to Mount Doom, following the book's route.
+// km = cumulative distance from Bag End (approximate, path distance ~2,863 km).
+// date = Shire Reckoning date of the year 3018/3019 when Frodo was there (from the book's timeline).
+// region drives the scenery. Descriptions are original summaries.
+window.ROUTE = [
+  // ---- The Shire ----
+  {km:0,    date:"22–23 Sep", region:"shire",  name:"Bag End", text:"A birthday party ends and a quiet hillside home is sold. Frodo shoulders a pack and steps out under the stars with Sam and Pippin."},
+  {km:6,    date:"23 Sep",    region:"shire",  name:"Hobbiton Hill", text:"One last look back at the lit windows of Hobbiton across the Water before the lane bends away."},
+  {km:25,   date:"24 Sep",    region:"shire",  name:"Green Hill Country", text:"A first night camped under a fir. Something on horseback sniffs along the lane, and the hobbits hide in the bank."},
+  {km:45,   date:"24 Sep",    region:"shire",  name:"Woody End", text:"Singing in the dark: a company of High Elves heading west takes the hobbits in for the night. Their leader gives a warning."},
+  {km:62,   date:"25 Sep",    region:"shire",  name:"Across country to Stock", text:"A shortcut through thickets and a reed-filled stream, avoiding the road. It takes far longer than planned."},
+  {km:72,   date:"25 Sep",    region:"shire",  name:"Bamfurlong", text:"Farmer Maggot's farm. Old grudges about stolen mushrooms are forgiven, and supper ends with a basket for the road."},
+  {km:82,   date:"25 Sep",    region:"shire",  name:"Bucklebury Ferry", text:"Merry waits with the ferry. On the far bank a dark shape stoops at the landing stage, too late."},
+  {km:88,   date:"25–26 Sep", region:"shire",  name:"Crickhollow", text:"A cosy house in Buckland. Frodo's friends confess they know about the Ring and won't let him go alone."},
+  // ---- The Old Forest and the Downs ----
+  {km:94,   date:"26 Sep",    region:"forest", name:"The High Hay", text:"A tunnel under the great hedge of Buckland. The gate clangs shut behind them."},
+  {km:104,   date:"26 Sep",    region:"forest", name:"The Old Forest", text:"Trees that lean, whisper and shift. Every path seems to slide south toward the river."},
+  {km:116,  date:"26 Sep",    region:"forest", name:"Old Man Willow", text:"A drowsy afternoon by the Withywindle and a willow that swallows two hobbits. A merry voice comes singing up the bank."},
+  {km:124,  date:"26–28 Sep", region:"forest", name:"Tom Bombadil's House", text:"Lamps, yellow cream and honeycomb. Two nights of rain, stories and rest with a host who cannot be troubled by the Ring."},
+  {km:150,  date:"28 Sep",    region:"downs",  name:"The Barrow-downs", text:"Fog over grassy mounds and standing stones. A cold voice in a tomb, and a rescue answered by song."},
+  {km:180,  date:"28 Sep",    region:"downs",  name:"The East Road", text:"Back on the old road at last, with ancient blades from the barrow tucked into their belts."},
+  // ---- Bree and the Wild ----
+  {km:217,  date:"29 Sep",    region:"bree",   name:"Bree", text:"The Prancing Pony: a crowded common room, a song on a table, and a ring that slips onto a finger. A ranger called Strider offers help."},
+  {km:235,  date:"30 Sep",    region:"wild",   name:"The Chetwood", text:"Leaving Bree by back ways with a borrowed pony, Bill. The trees close in and the road is left behind."},
+  {km:290,  date:"1–3 Oct",   region:"marsh",  name:"Midgewater Marshes", text:"Days of reeds and stinking pools, with midges by day and crickets all night. Flashes of light flicker on the hills ahead."},
+  {km:360,  date:"4–5 Oct",   region:"wild",   name:"The Weather Hills", text:"A line of bare hills runs north. Strider keeps to the hidden paths along their western side."},
+  {km:397,  date:"6 Oct",     region:"wild",   name:"Weathertop", text:"A ruined watchtower on a bald hilltop. In the dell below, five shadows close in, and a cold blade wounds Frodo."},
+  {km:460,  date:"7–12 Oct",  region:"wild",   name:"The Lone-lands", text:"A slow march east with Frodo growing weaker. Strider gathers a herb of kings to ease the wound."},
+  {km:505,  date:"13 Oct",    region:"wild",   name:"The Last Bridge", text:"Three stone arches over the Hoarwell. A pale green stone lies on the bridge, left by a friend."},
+  {km:560,  date:"14–17 Oct", region:"troll",  name:"The Trollshaws", text:"Wooded hills and old ruins. In a clearing stand three trolls turned to stone, still from an adventure of Bilbo's."},
+  {km:600,  date:"18 Oct",    region:"wild",   name:"Glorfindel on the Road", text:"Bells on a white horse: an Elf-lord from Rivendell has ridden out to find them. Frodo rides on alone."},
+  {km:725,  date:"20 Oct",    region:"wild",   name:"Ford of Bruinen", text:"A desperate gallop to the river. The water rises in a flood of white horses and sweeps the nine riders away."},
+  {km:737,  date:"20 Oct–25 Dec", region:"rivendell", name:"Rivendell", text:"The Last Homely House. Frodo wakes healed, Bilbo is there, and at the Council he offers to take the Ring to the fire. Nine walkers set out."},
+  // ---- Over and under the Misty Mountains ----
+  {km:850,  date:"late Dec",  region:"hills",  name:"South along the Mountains", text:"Night marches through empty, broken country, with the peaks always on their left."},
+  {km:1000,  date:"8 Jan",     region:"hills",  name:"Hollin", text:"A land of holly trees and old elven ruins, strangely silent. Flocks of crows sweep overhead, spying."},
+  {km:1110,  date:"11–12 Jan", region:"snow",   name:"Caradhras", text:"Climbing toward the Redhorn Gate. A snowstorm and falling rocks drive the company back down the mountain."},
+  {km:1180, date:"13 Jan",    region:"hills",  name:"Wolves of Hollin", text:"A night ringed by wolves on a hilltop. Fire and blades hold them off until the dawn."},
+  {km:1225, date:"13 Jan",    region:"hills",  name:"The Walls of Moria", text:"Following a dried-up stream to a dark lake at the foot of sheer cliffs. Bill the pony is sent home."},
+  {km:1240, date:"13 Jan",    region:"moria",  name:"The West-gate", text:"Silver lines on bare rock and a riddle about a friend. As the doors open, long arms reach from the pool."},
+  {km:1295, date:"14 Jan",    region:"moria",  name:"Twenty-first Hall", text:"A night in a vast pillared hall. A beam of light falls from a high shaft through the dark."},
+  {km:1300, date:"15 Jan",    region:"moria",  name:"Chamber of Mazarbul", text:"A tomb and a torn book of records tell how the dwarves' return to their old kingdom ended. Drums start below."},
+  {km:1310, date:"15 Jan",    region:"moria",  name:"Bridge of Khazad-dûm", text:"A narrow stone bridge over a chasm of fire. Gandalf stands alone against a shadow of flame and falls."},
+  {km:1320, date:"15 Jan",    region:"hills",  name:"The Dimrill Stair", text:"Out through the East-gate into daylight, grieving. Frodo and Sam look into a still lake that shows only stars."},
+  {km:1370, date:"15 Jan",    region:"lorien", name:"Nimrodel", text:"A falling stream that sounds like a voice. The company wades its cold water and sleeps in a tree."},
+  {km:1440, date:"16 Jan",    region:"lorien", name:"Cerin Amroth", text:"A green hill crowned by two rings of trees, where winter never comes. Frodo touches living bark."},
+  {km:1480, date:"17 Jan–16 Feb", region:"lorien", name:"Caras Galadhon", text:"A city of lamps in giant silver-barked trees. The Lady's mirror shows what was, what is, and what may yet be."},
+  // ---- Down the Great River ----
+  {km:1500, date:"16 Feb",    region:"river",  name:"The Great River", text:"Three grey boats, cloaks that blend with leaf and stone, and lembas for the road. The Anduin carries them south."},
+  {km:1700, date:"17–20 Feb", region:"river",  name:"The Brown Lands", text:"Bare banks of withered country slip past for days. Something is following the boats on a floating log."},
+  {km:1950, date:"23 Feb",    region:"river",  name:"Sarn Gebir", text:"Rapids in the dark and orc arrows from the eastern bank. Legolas brings down a winged shape in the sky."},
+  {km:2000, date:"24 Feb",    region:"river",  name:"The Portage", text:"The boats are carried along an old path past the rapids, through fog and wet rocks."},
+  {km:2060, date:"25 Feb",    region:"river",  name:"The Argonath", text:"Two giant stone kings with raised hands guard the river. Strider stands tall in his boat as they pass."},
+  {km:2090, date:"25 Feb",    region:"river",  name:"Nen Hithoel", text:"A wide grey lake. Ahead, the roar of the falls of Rauros and the island rock of Tol Brandir."},
+  {km:2107, date:"26 Feb",    region:"river",  name:"Amon Hen", text:"The Fellowship breaks. Frodo climbs the Hill of Seeing, then takes a boat east alone, but Sam will not be left."},
+  // ---- Frodo and Sam alone ----
+  {km:2150, date:"27 Feb–1 Mar", region:"rocks", name:"The Emyn Muil", text:"A maze of sharp grey ridges. A rope from Lórien, a storm, and a long descent down a cliff."},
+  {km:2165, date:"29 Feb",    region:"rocks",  name:"Sméagol Tamed", text:"The creature that has been following is caught. He swears on the Ring to guide them."},
+  {km:2260, date:"2–3 Mar",   region:"marsh",  name:"The Dead Marshes", text:"Candle-lights flicker over the pools, and faces lie under the water. Gollum leads them through, one step at a time."},
+  {km:2320, date:"4 Mar",     region:"waste",  name:"The Desolation", text:"Slag heaps and poisoned pools before the gates of the Black Land. Nothing grows."},
+  {km:2350, date:"5 Mar",     region:"waste",  name:"The Black Gate", text:"The Morannon is shut and watched. Gollum begs Frodo to take another, secret way south."},
+  {km:2440, date:"6–7 Mar",   region:"ithilien", name:"Ithilien", text:"A green, fragrant country of herbs and woods. Sam stews two rabbits, and rangers of Gondor find the smoke."},
+  {km:2470, date:"7 Mar",     region:"ithilien", name:"The Oliphaunt", text:"A battle in the woods, and a beast as big as a house crashes past. Sam's old rhyme turns out to be true."},
+  {km:2480, date:"7–8 Mar",   region:"ithilien", name:"Henneth Annûn", text:"A hidden cave behind a sunset waterfall. Faramir learns the secret and lets them go."},
+  {km:2540, date:"10 Mar",    region:"ithilien", name:"The Crossroads", text:"A beheaded statue of a king. A last ray of sun lights a crown of flowers on its fallen head."},
+  // ---- Into Mordor ----
+  {km:2580, date:"10 Mar",    region:"morgul", name:"Minas Morgul", text:"A pale, glowing city and a bridge lined with poisonous white flowers. An army marches out as they climb past."},
+  {km:2590, date:"10–11 Mar", region:"morgul", name:"The Straight Stair", text:"Steps cut into the cliff, so steep they climb like a ladder."},
+  {km:2600, date:"11–12 Mar", region:"morgul", name:"The Winding Stair", text:"A long twisting ascent. Sam wonders what kind of tale they have fallen into."},
+  {km:2608, date:"12–13 Mar", region:"lair",   name:"Shelob's Lair", text:"A reeking tunnel and choking dark. A star-glass blazes, Sting cuts the webs, and Sam fights the guardian alone."},
+  {km:2615, date:"13–14 Mar", region:"morgul", name:"Tower of Cirith Ungol", text:"Sam carries the Ring into a tower of fighting orcs, sings in the dark, and finds his master."},
+  {km:2680, date:"15–18 Mar", region:"mordor", name:"The Morgai", text:"A narrow valley of thorns behind the mountain wall. A trickle of water and a star glimpsed through the clouds."},
+  {km:2740, date:"19–21 Mar", region:"mordor", name:"Road to the Isenmouthe", text:"Forced to march in a line of orcs, until a crash at the gates lets them roll free into the dark."},
+  {km:2810, date:"22–24 Mar", region:"mordor", name:"Plains of Gorgoroth", text:"Ash, thirst and a dragging weight. They throw away everything they can spare. When Frodo can't go on, Sam carries him."},
+  {km:2863, date:"25 Mar",    region:"doom",   name:"Mount Doom", text:"The Cracks of Doom. At the edge, the quest ends in fire. The long road home can begin."}
+];
+
+// Scenery palettes per region (all original, procedural).
+window.REGIONS = {
+  shire:    {label:"The Shire", sky:["#8ec3e3","#eef2d6"], sun:"#fff6c8", far:{type:"hills",color:"#8fb878",amp:.10,base:.58}, mid:{type:"hills",color:"#6c9a53",amp:.06,base:.70}, trees:{type:"round",color:"#3f6a33",every:120,chance:.6}, ground:"#4f7d3c", particles:"pollen", extra:"smials"},
+  forest:   {label:"The Old Forest", sky:["#6d877f","#b9c6ae"], far:{type:"hills",color:"#566b56",amp:.05,base:.48}, mid:{type:"hills",color:"#3c5039",amp:.04,base:.62}, trees:{type:"gnarled",color:"#263524",every:60,chance:.95}, ground:"#33452d", particles:"mist"},
+  downs:    {label:"The Barrow-downs", sky:["#9aa6a8","#d8dccd"], far:{type:"hills",color:"#8a9a7c",amp:.14,base:.55}, mid:{type:"hills",color:"#6e8360",amp:.1,base:.68}, trees:{type:"stones",color:"#4a4f4a",every:160,chance:.5}, ground:"#5b7148", particles:"mist"},
+  bree:     {label:"Bree-land", sky:["#3c4a6b","#e0a874"], sun:"#ffd49a", far:{type:"hills",color:"#5f6a74",amp:.12,base:.52}, mid:{type:"hills",color:"#46523f",amp:.05,base:.66}, trees:{type:"houses",color:"#2c2a26",every:110,chance:.7}, ground:"#4a5236", particles:"fireflies"},
+  wild:     {label:"Eriador", sky:["#5b6d8c","#d9b48a"], far:{type:"mountains",color:"#6a6e7c",amp:.18,base:.52,snow:false}, mid:{type:"hills",color:"#4e5946",amp:.08,base:.67}, trees:{type:"pine",color:"#2b3a31",every:140,chance:.45}, ground:"#4c4d3a", particles:"wind"},
+  troll:    {label:"The Trollshaws", sky:["#576a80","#c9b79a"], far:{type:"hills",color:"#5c6660",amp:.16,base:.5}, mid:{type:"hills",color:"#3f4c3c",amp:.1,base:.64}, trees:{type:"pine",color:"#25342b",every:70,chance:.8}, ground:"#3e4534", particles:"wind", extra:"trolls"},
+  rivendell:{label:"Rivendell", sky:["#1f2b55","#9fb2d8"], stars:true, far:{type:"mountains",color:"#4f5d82",amp:.3,base:.5,snow:true}, mid:{type:"cliffs",color:"#2e4250",amp:.2,base:.55}, trees:{type:"pine",color:"#1f3a36",every:80,chance:.7}, ground:"#2f5242", particles:"fireflies", extra:"falls"},
+  hills:    {label:"The Misty Mountains", sky:["#8aa0b8","#dfe6ec"], far:{type:"mountains",color:"#7f8ea3",amp:.34,base:.48,snow:true}, mid:{type:"hills",color:"#5c6a62",amp:.1,base:.66}, trees:{type:"holly",color:"#2c4433",every:130,chance:.5}, ground:"#55624d", particles:"wind"},
+  snow:     {label:"Caradhras", sky:["#9aa9ba","#e9eef3"], far:{type:"mountains",color:"#8d9bb0",amp:.38,base:.45,snow:true}, mid:{type:"mountains",color:"#b6c2d0",amp:.15,base:.62,snow:true}, trees:null, ground:"#e4eaf1", particles:"snow"},
+  moria:    {label:"Moria", sky:["#060709","#14161b"], dark:true, far:{type:"pillars",color:"#191c22",every:140}, mid:{type:"pillars",color:"#23272e",every:230}, trees:null, ground:"#1d2026", particles:"dust", glow:"#f2c46b"},
+  lorien:   {label:"Lothlórien", sky:["#b9cf9a","#f6e7ae"], sun:"#fff3c4", far:{type:"trunks",color:"#d7d3bd",every:90}, mid:{type:"hills",color:"#9a8c3a",amp:.03,base:.7}, trees:{type:"mallorn",color:"#d6a93a",every:150,chance:.85}, ground:"#7b8a3a", particles:"goldleaves"},
+  river:    {label:"The Great River", sky:["#7f9fbd","#e2e8e2"], far:{type:"hills",color:"#7b8a80",amp:.12,base:.5}, mid:{type:"water",color:"#4e7189",base:.66}, trees:{type:"reeds",color:"#4f5f3c",every:50,chance:.6}, ground:"#5b6b45", particles:"sparkle", extra:"boat"},
+  rocks:    {label:"The Emyn Muil", sky:["#6f7782","#c2c1b4"], far:{type:"mountains",color:"#6b6a66",amp:.16,base:.52,snow:false}, mid:{type:"mountains",color:"#4f4e4a",amp:.14,base:.62,snow:false}, trees:{type:"rocks",color:"#3d3c39",every:90,chance:.6}, ground:"#55524b", particles:"rain"},
+  marsh:    {label:"The Marshes", sky:["#6f746c","#bfbca5"], far:{type:"hills",color:"#6a6b5e",amp:.03,base:.56}, mid:{type:"water",color:"#3c4639",base:.68}, trees:{type:"deadtree",color:"#2e2f27",every:120,chance:.6}, ground:"#45473a", particles:"marshlights"},
+  waste:    {label:"The Desolation", sky:["#4b4a4c","#9d8f7f"], far:{type:"mountains",color:"#2f2c2d",amp:.3,base:.5,snow:false}, mid:{type:"hills",color:"#4d4741",amp:.1,base:.66}, trees:{type:"slag",color:"#38332f",every:150,chance:.6}, ground:"#4a443d", particles:"ash", extra:"gate"},
+  ithilien: {label:"Ithilien", sky:["#e0a56b","#f7deb0"], sun:"#fff0c0", far:{type:"mountains",color:"#5a5160",amp:.2,base:.5,snow:false}, mid:{type:"hills",color:"#6b7a45",amp:.07,base:.66}, trees:{type:"cedar",color:"#3f5130",every:100,chance:.75}, ground:"#5d6b37", particles:"pollen"},
+  morgul:   {label:"Morgul Vale", sky:["#141a1c","#3c4a48"], dark:true, far:{type:"mountains",color:"#1f2826",amp:.32,base:.46,snow:false}, mid:{type:"cliffs",color:"#151c1b",amp:.25,base:.55}, trees:null, ground:"#1c2321", particles:"mist", glow:"#a8e0cf", extra:"morgul"},
+  lair:     {label:"Shelob's Lair", sky:["#040404","#0b0a0a"], dark:true, far:{type:"webs",color:"#2a2a2a"}, mid:null, trees:null, ground:"#121111", particles:"dust", glow:"#cfe6ff"},
+  mordor:   {label:"Mordor", sky:["#1d0a08","#7a2a15"], far:{type:"mountains",color:"#2b1715",amp:.24,base:.5,snow:false}, mid:{type:"mountains",color:"#1d100e",amp:.1,base:.64,snow:false}, trees:{type:"thorns",color:"#170c0b",every:110,chance:.5}, ground:"#24130f", particles:"embers", extra:"volcano", rim:"rgba(255,140,80,.8)"},
+  doom:     {label:"Mount Doom", sky:["#1a0503","#a3371a"], far:{type:"mountains",color:"#221110",amp:.1,base:.62,snow:false}, mid:null, trees:{type:"thorns",color:"#170b09",every:180,chance:.3}, ground:"#2a120c", particles:"embers", extra:"volcanoNear", rim:"rgba(255,140,80,.9)"}
+};
+
+</script>
+<script>
+(function(){
+"use strict";
+const R = window.ROUTE, RG = window.REGIONS, TOTAL = R[R.length-1].km;
+const KEY = "longroad.v1";
+const fmt = (n,d=0)=> n.toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// ---------- storage ----------
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let S = load() || {km:0, seen:0, log:[]};
+if(!Array.isArray(S.log)) S.log = [];
+
+// Parse numbers from any locale: "1234.5", "1234,5", "1.234,5", "1,234.5", "1 234,5"
+function parseNum(raw){
+  if(raw == null) return NaN;
+  let s = String(raw).replace(/[\s  ']/g,"");
+  const lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
+  if(lc>=0 && ld>=0){ const dec = lc>ld ? "," : "."; const th = dec==="," ? "." : ","; s = s.split(th).join("").replace(dec,"."); }
+  else if(lc>=0){ s = /,\d{3}$/.test(s) && s.split(",").length>2 ? s.replace(/,/g,"") : s.replace(",","."); }
+  else if(ld>=0 && s.split(".").length>2){ s = s.replace(/\./g,""); }
+  const n = parseFloat(s); return isFinite(n) ? n : NaN;
+}
+
+function record(km, source){
+  km = Math.max(0, Math.round(km*10)/10);
+  const prev = S.km;
+  S.km = km;
+  S.log.unshift({t: Date.now(), km, d: Math.round((km-prev)*10)/10, src: source});
+  S.log = S.log.slice(0,60);
+  save();
+}
+
+// ---------- sync from the Shortcut (?km=123.4) ----------
+try{
+  const q = new URLSearchParams(location.search);
+  let v = q.get("km"); let mi = q.get("mi");
+  let km = v!=null ? parseNum(v) : (mi!=null ? parseNum(mi)*1.609344 : NaN);
+  if(isFinite(km)) { record(km, "Shortcut"); history.replaceState(null, "", location.pathname + location.hash); }
+}catch(e){}
+
+// ---------- route helpers ----------
+function idxAt(km){ let i=0; for(let j=0;j<R.length;j++){ if(R[j].km<=km) i=j; } return i; }
+
+// ---------- UI ----------
+const $ = id=>document.getElementById(id);
+let viewKm = S.km, previewing = false;
+
+function buildTrack(){
+  const W=1000, H=84, y=30;
+  let segs = "";
+  for(let i=0;i<R.length-1;i++){
+    const a=R[i].km/TOTAL*W, b=R[i+1].km/TOTAL*W;
+    segs += `<line x1="${a.toFixed(1)}" y1="${y}" x2="${b.toFixed(1)}" y2="${y}" stroke="${RG[R[i].region].far.color||'#555'}" stroke-width="14" />`;
+  }
+  const keys = ["Bree","Rivendell","Caras Galadhon","Amon Hen","Mount Doom"];
+  let ticks = "";
+  R.forEach(r=>{ const x=r.km/TOTAL*W; ticks += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y-7}" y2="${y+7}" stroke="#111613" stroke-opacity=".7" stroke-width="2"/>`; });
+  let labels = "";
+  keys.forEach((k,n)=>{ const r=R.find(z=>z.name===k); const x=r.km/TOTAL*W; const anchor = n===keys.length-1?"end":"middle"; labels += `<text x="${x.toFixed(1)}" y="${y+44}" fill="#a3a893" font-size="30" text-anchor="${anchor}" font-family="Alegreya Sans, sans-serif">${k==="Caras Galadhon"?"Lórien":k}</text>`; });
+  $("track").innerHTML = `<svg viewBox="-20 0 1040 ${H}" role="img" aria-label="Progress along the whole route"><rect x="0" y="${y-7}" width="${W}" height="14" rx="7" fill="#0c100d"/>${segs}${ticks}${labels}<g id="marker"><circle r="17" cy="${y}" fill="#d9b45b" stroke="#111613" stroke-width="5"/></g></svg>`;
+}
+
+function buildRoad(){
+  const ol = $("road"); ol.innerHTML = "";
+  let lastSec = "";
+  R.forEach((r,i)=>{
+    const sec = RG[r.region].label;
+    const li = document.createElement("li");
+    li.dataset.i = i;
+    li.innerHTML = `<div class="row"><button class="nm" type="button">${r.name}</button><span class="km">${fmt(r.km)} km</span></div><div class="dt">${r.date}</div><div class="tx">${r.text}</div>`;
+    li.querySelector(".nm").addEventListener("click", ()=> li.classList.toggle("open"));
+    ol.appendChild(li);
+  });
+}
+
+function render(){
+  const km = previewing ? viewKm : S.km;
+  const i = idxAt(km), here = R[i], next = R[i+1];
+  const reg = RG[here.region];
+  $("regionName").textContent = reg.label;
+  $("placeName").textContent = next && km>here.km+0.05 ? `Past ${here.name}` : here.name;
+  $("walked").innerHTML = `${fmt(Math.min(km,TOTAL),1)}<small>km</small>`;
+  $("pct").textContent = `${fmt(Math.min(100,km/TOTAL*100),1)}% of the way`;
+  $("left").innerHTML = `${fmt(Math.max(0,TOTAL-km),1)}<small>km</small>`;
+  $("stops").textContent = `${i+1} of ${R.length} places`;
+  $("hereText").textContent = here.text;
+  $("hereDate").textContent = `${here.name} · ${here.date} in the story · ${fmt(here.km)} km from Bag End`;
+  if(next){
+    $("nextCard").hidden = false;
+    $("nextName").textContent = next.name;
+    $("nextText").textContent = "";
+    const seg = next.km - here.km, done = km - here.km;
+    $("nextBar").style.width = Math.max(0,Math.min(100,done/seg*100)).toFixed(1)+"%";
+    $("nextMeta").textContent = `${fmt(next.km-km,1)} km to go · ${fmt(seg)} km stage`;
+  } else {
+    $("nextCard").hidden = true;
+  }
+  const m = document.getElementById("marker");
+  if(m) m.setAttribute("transform", `translate(${(Math.min(km,TOTAL)/TOTAL*1000).toFixed(1)},0)`);
+  document.querySelectorAll("#road li").forEach(li=>{
+    const j = +li.dataset.i;
+    li.classList.toggle("done", j<i);
+    li.classList.toggle("here", j===i);
+  });
+  $("previewTag").hidden = !previewing;
+  $("previewTag").textContent = `Previewing ${fmt(km)} km`;
+  $("exploreBack").hidden = !previewing;
+  $("exploreKm").textContent = `${fmt(viewKm)} km`;
+  Scene.setRegion(here.region, km);
+  // log
+  const log = $("log"); log.innerHTML = "";
+  S.log.slice(0,12).forEach(e=>{
+    const li=document.createElement("li");
+    const d=new Date(e.t);
+    li.innerHTML = `<span class="d">${d.toLocaleDateString(undefined,{day:"numeric",month:"short"})} ${d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})}</span><span>${fmt(e.km,1)} km</span><span class="${e.d>0?'plus':'muted'}">${e.d>0?'+':''}${fmt(e.d,1)}</span>`;
+    log.appendChild(li);
+  });
+  $("logEmpty").hidden = S.log.length>0;
+}
+
+function celebrate(){
+  const i = idxAt(S.km);
+  if(S.seen == null) S.seen = 0;
+  if(i > S.seen){
+    const fresh = R.slice(S.seen+1, i+1);
+    const last = fresh[fresh.length-1];
+    $("toastLbl").textContent = fresh.length>1 ? `${fresh.length} new milestones` : "New milestone";
+    $("toastTitle").textContent = last.name;
+    $("toastText").textContent = last.text;
+    $("toastList").innerHTML = fresh.length>1 ? fresh.slice(0,-1).map(r=>`<li>${r.name}</li>`).join("") : "";
+    $("toastList").hidden = fresh.length<2;
+    $("toast").hidden = false;
+    $("toastOk").focus();
+  }
+  S.seen = i; save();
+}
+$("toastOk").addEventListener("click", ()=> $("toast").hidden = true);
+
+$("explore").addEventListener("input", e=>{ viewKm = +e.target.value; previewing = true; render(); });
+$("exploreBack").addEventListener("click", ()=>{ previewing=false; viewKm=S.km; $("explore").value = Math.round(S.km); render(); });
+$("saveKm").addEventListener("click", ()=>{ const v = parseNum($("manualKm").value); if(isFinite(v)){ record(v,"Manual"); previewing=false; $("explore").value=Math.round(S.km); render(); celebrate(); $("manualKm").value=""; } });
+const base = location.href.split(/[?#]/)[0];
+$("syncUrl").textContent = base + "?km=";
+$("copyUrl").addEventListener("click", ()=>{
+  const t = base + "?km=";
+  try{ navigator.clipboard.writeText(t).then(()=>$("copied").textContent="Copied", ()=>$("copied").textContent="Select the link above to copy it"); }catch(e){ $("copied").textContent="Select the link above to copy it"; }
+});
+$("reset").addEventListener("click", ()=>{ $("resetYes").hidden=false; });
+$("resetYes").addEventListener("click", ()=>{ S={km:0,seen:0,log:[]}; save(); $("resetYes").hidden=true; previewing=false; $("explore").value=0; render(); });
+
+// ---------- the scene ----------
+const Scene = (function(){
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  let W=0,H=0,dpr=1, region="shire", reg=RG.shire, worldX=0, last=0, particles=[], seedOff=0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resize(){ dpr = Math.min(2, window.devicePixelRatio||1); const r=cv.getBoundingClientRect(); W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); initParticles(); draw(0); }
+  function hash(n){ n|=0; n=Math.imul(n^(n>>>16),0x45d9f3b); n=Math.imul(n^(n>>>16),0x45d9f3b); n^=n>>>16; return (n>>>0)/4294967295; }
+  function h2(i,salt){ return hash(Math.imul(i|0,374761) ^ Math.imul(salt|0,668265263)); }
+  function smooth(x,salt){ const i=Math.floor(x), f=x-i, u=f*f*(3-2*f); return h2(i,salt)*(1-u)+h2(i+1,salt)*u; }
+  function sharp(x,salt){ const i=Math.floor(x), f=x-i; return h2(i,salt)*(1-f)+h2(i+1,salt)*f; }
+  function shade(hex, amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const t=amt<0?0:255, p=Math.abs(amt); r=Math.round((t-r)*p+r); g=Math.round((t-g)*p+g); b=Math.round((t-b)*p+b); return `rgb(${r},${g},${b})`; }
+
+  function profile(L, x, salt){
+    const s = 1/ (L.type==="mountains"?75:260);
+    if(L.type==="mountains"){ return H*L.base - H*L.amp*(0.15+0.85*Math.pow(sharp(x*s,salt),1.6)) - H*L.amp*0.2*sharp(x*s*3.1,salt+7); }
+    if(L.type==="cliffs"){ return H*L.base - H*L.amp*(0.4+0.6*Math.pow(smooth(x*s*1.4,salt),2)); }
+    return H*L.base - H*L.amp*smooth(x*s,salt) - H*L.amp*0.35*smooth(x*s*3,salt+3);
+  }
+  function groundY(x){ return H*0.80 - H*0.025*smooth(x/220, 91); }
+
+  function layer(L, par, salt){
+    if(!L) return;
+    const off = worldX*par + seedOff;
+    if(L.type==="pillars"||L.type==="trunks"){
+      const ev=L.every; const start=Math.floor(off/ev)-1;
+      for(let k=start;k<start+W/ev+3;k++){
+        const x = k*ev - off; const w = (L.type==="pillars"?28:10) + h2(k,salt)*14*(par<.3?0.6:1);
+        ctx.fillStyle=L.color;
+        if(L.type==="pillars"){ ctx.fillRect(x, 0, w, H); ctx.fillRect(x-8, H*0.06, w+16, 10); ctx.fillRect(x-6, groundY(x)-12, w+12, 14); }
+        else { ctx.globalAlpha=.55; ctx.fillRect(x, 0, w, H*.8); ctx.globalAlpha=1; }
+      }
+      return;
+    }
+    if(L.type==="webs"){
+      ctx.strokeStyle=L.color; ctx.lineWidth=1;
+      for(let k=0;k<5;k++){ const cx=((k*230 - off*0.5)%(W+300)+W+300)%(W+300)-150, cy=H*(0.15+0.12*(k%3)); for(let a=0;a<10;a++){ ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a/10*6.283)*120, cy+Math.sin(a/10*6.283)*120); ctx.stroke(); } for(let r=20;r<120;r+=22){ ctx.beginPath(); ctx.arc(cx,cy,r,0,6.283); ctx.stroke(); } }
+      return;
+    }
+    if(L.type==="water"){
+      const y=H*L.base; ctx.fillStyle=L.color; ctx.fillRect(0,y,W,H-y);
+      ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=1.5;
+      for(let k=0;k<14;k++){ const yy=y+6+k*7; const xs=((k*97 - off*(0.4+k*.05))%W+W)%W; ctx.beginPath(); ctx.moveTo(xs,yy); ctx.lineTo(xs+30+k*3,yy); ctx.stroke(); }
+      return;
+    }
+    ctx.fillStyle=L.color; ctx.beginPath(); ctx.moveTo(0,H);
+    for(let x=0;x<=W+8;x+=8){ ctx.lineTo(x, profile(L, x+off, salt)); }
+    ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+    if(L.snow){
+      ctx.fillStyle="rgba(255,255,255,.85)";
+      for(let x=0;x<=W;x+=4){ const y=profile(L,x+off,salt); const peak=H*L.base-H*L.amp*0.82; if(y<peak){ ctx.fillRect(x,y,4,(peak-y)*0.9+2); } }
+    }
+  }
+
+  function tree(t, x, y, s, color, k){
+    ctx.fillStyle=color; ctx.strokeStyle=color;
+    switch(t){
+      case "round": ctx.fillRect(x-2*s,y-18*s,4*s,18*s); ctx.beginPath(); ctx.arc(x,y-26*s,13*s,0,6.283); ctx.arc(x-9*s,y-20*s,9*s,0,6.283); ctx.arc(x+9*s,y-20*s,9*s,0,6.283); ctx.fill(); break;
+      case "gnarled": ctx.lineWidth=5*s; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x-8*s,y-30*s,x+4*s,y-55*s); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x+2*s,y-62*s,24*s,18*s,0.3,0,6.283); ctx.ellipse(x-14*s,y-48*s,14*s,10*s,0,0,6.283); ctx.fill(); break;
+      case "pine": ctx.fillRect(x-1.5*s,y-8*s,3*s,8*s); for(let j=0;j<3;j++){ ctx.beginPath(); ctx.moveTo(x-(12-j*3)*s,y-(6+j*12)*s); ctx.lineTo(x,y-(26+j*12)*s); ctx.lineTo(x+(12-j*3)*s,y-(6+j*12)*s); ctx.fill(); } break;
+      case "holly": ctx.fillRect(x-2*s,y-10*s,4*s,10*s); ctx.beginPath(); ctx.ellipse(x,y-20*s,10*s,14*s,0,0,6.283); ctx.fill(); ctx.fillStyle="#b83a2e"; for(let j=0;j<4;j++){ ctx.beginPath(); ctx.arc(x-5*s+h2(k,j)*10*s,y-26*s+h2(k,j+9)*14*s,1.4*s,0,6.283); ctx.fill(); } break;
+      case "mallorn": ctx.fillStyle="#dcd8c4"; ctx.fillRect(x-3*s,y-70*s,6*s,70*s); ctx.fillStyle=color; ctx.beginPath(); ctx.ellipse(x,y-78*s,22*s,30*s,0,0,6.283); ctx.ellipse(x-14*s,y-60*s,14*s,10*s,0,0,6.283); ctx.ellipse(x+15*s,y-55*s,14*s,9*s,0,0,6.283); ctx.fill(); break;
+      case "reeds": ctx.lineWidth=1.5; for(let j=0;j<6;j++){ ctx.beginPath(); ctx.moveTo(x+j*3*s,y); ctx.quadraticCurveTo(x+j*3*s+2,y-10*s,x+j*3*s+(j%2?4:-3)*s,y-(16+j%3*5)*s); ctx.stroke(); } break;
+      case "deadtree": ctx.lineWidth=3*s; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+2*s,y-34*s); ctx.moveTo(x+1*s,y-20*s); ctx.lineTo(x-10*s,y-30*s); ctx.moveTo(x+2*s,y-28*s); ctx.lineTo(x+12*s,y-38*s); ctx.stroke(); break;
+      case "stones": ctx.beginPath(); ctx.moveTo(x-6*s,y); ctx.lineTo(x-5*s,y-26*s); ctx.lineTo(x+3*s,y-30*s); ctx.lineTo(x+6*s,y); ctx.fill(); break;
+      case "rocks": case "slag": ctx.beginPath(); ctx.moveTo(x-18*s,y); ctx.lineTo(x-10*s,y-14*s*(1+h2(k,3))); ctx.lineTo(x+2*s,y-20*s*(1+h2(k,4))); ctx.lineTo(x+16*s,y-8*s); ctx.lineTo(x+20*s,y); ctx.fill(); break;
+      case "cedar": ctx.fillRect(x-2*s,y-30*s,4*s,30*s); ctx.beginPath(); ctx.ellipse(x,y-34*s,8*s,22*s,0,0,6.283); ctx.fill(); break;
+      case "thorns": ctx.lineWidth=1.5; for(let j=0;j<5;j++){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+(j-2)*7*s,y-(10+h2(k,j)*14)*s); ctx.stroke(); } break;
+      case "houses": ctx.fillRect(x-14*s,y-16*s,28*s,16*s); ctx.beginPath(); ctx.moveTo(x-17*s,y-16*s); ctx.lineTo(x,y-30*s); ctx.lineTo(x+17*s,y-16*s); ctx.fill(); ctx.fillStyle="#f2c46b"; ctx.fillRect(x-6*s,y-11*s,5*s,5*s); break;
+    }
+  }
+
+  function trees(T){
+    if(!T) return;
+    const off = worldX + seedOff; const ev=T.every; const start=Math.floor(off/ev)-1;
+    for(let k=start;k<start+W/ev+3;k++){
+      if(h2(k,77)>T.chance) continue;
+      const x = k*ev - off + h2(k,5)*ev*0.6; const y = groundY(x)+2; const s = 0.8+h2(k,6)*0.6;
+      tree(T.type, x, y, s, T.color, k);
+    }
+  }
+
+  function extras(){
+    const e = reg.extra; if(!e) return;
+    const off = worldX*0.12;
+    if(e==="volcano"||e==="volcanoNear"){
+      const near = e==="volcanoNear"; const cx = W*(near?0.72:0.78) - (near?0:off%40); const base = H*(near?0.80:0.55); const top = H*(near?0.12:0.22); const w = near?W*0.45:W*0.22;
+      const g = ctx.createRadialGradient(cx, top, 2, cx, top, w*0.9); g.addColorStop(0,"rgba(255,120,40,.55)"); g.addColorStop(1,"rgba(255,80,20,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = near?"#1e0b08":"#2a1411"; ctx.beginPath(); ctx.moveTo(cx-w,base); ctx.lineTo(cx-w*0.12,top); ctx.lineTo(cx+w*0.1,top+4); ctx.lineTo(cx+w,base); ctx.fill();
+      ctx.fillStyle="#ff7a2e"; ctx.beginPath(); ctx.moveTo(cx-w*0.1,top+1); ctx.lineTo(cx+w*0.08,top+4); ctx.lineTo(cx-w*0.02,top+(near?60:22)); ctx.fill();
+    }
+    if(e==="smials"){ const ev=360; const o=worldX*0.45+seedOff; const st=Math.floor(o/ev)-1; for(let k=st;k<st+W/ev+3;k++){ const x=k*ev-o+120; const y=profile(reg.mid,x+o,2)+16; ctx.fillStyle="#2f5a2a"; ctx.beginPath(); ctx.arc(x,y,9,Math.PI,0); ctx.fill(); ctx.fillStyle=["#2c6b3e","#b8862e","#7a3b2b"][((k%3)+3)%3]; ctx.beginPath(); ctx.arc(x,y,7,Math.PI,0); ctx.fill(); ctx.fillStyle="#f6d77b"; ctx.beginPath(); ctx.arc(x,y-3,1.2,0,6.283); ctx.fill(); } }
+    if(e==="falls"){ const x=W*0.62 - (worldX*0.3)%(W*1.6) + W*0.6; ctx.fillStyle="rgba(220,235,255,.55)"; ctx.fillRect(x, H*0.3, 10, H*0.4); ctx.fillStyle="rgba(255,236,170,.9)"; for(let k=0;k<6;k++){ ctx.fillRect(x+30+k*14,H*0.5+((k*7)%12),3,4); } }
+    if(e==="morgul"){ const x=W*0.7 - (worldX*0.1)%W*0.2; ctx.fillStyle="#9fd6c4"; ctx.globalAlpha=.6; ctx.fillRect(x,H*0.18,14,H*0.3); ctx.beginPath(); ctx.moveTo(x-4,H*0.18); ctx.lineTo(x+7,H*0.08); ctx.lineTo(x+18,H*0.18); ctx.fill(); ctx.globalAlpha=1; }
+    if(e==="gate"){ const x=W*0.68; ctx.fillStyle="#141213"; ctx.fillRect(x-60,H*0.3,120,H*0.3); ctx.fillRect(x-80,H*0.24,30,H*0.36); ctx.fillRect(x+50,H*0.24,30,H*0.36); ctx.fillStyle="#2a2526"; ctx.fillRect(x-2,H*0.34,4,H*0.26); }
+    if(e==="trolls"){ const x = ((W*0.75 - worldX*0.9)%(W*2.2)+W*2.2)%(W*2.2)-80; for(let j=0;j<3;j++){ const tx=x+j*34, ty=groundY(tx); ctx.fillStyle="#6b6c66"; ctx.beginPath(); ctx.ellipse(tx,ty-26,12,24,0,0,6.283); ctx.fill(); ctx.beginPath(); ctx.arc(tx+2,ty-56,9,0,6.283); ctx.fill(); } }
+    if(e==="boat"){ /* drawn with walker */ }
+  }
+
+  function initParticles(){ particles=[]; for(let i=0;i<70;i++) particles.push({x:Math.random()*W,y:Math.random()*H,v:Math.random(),p:Math.random()*6.283}); }
+  function drawParticles(dt,t){
+    const type=reg.particles; if(!type) return;
+    for(const p of particles){
+      switch(type){
+        case "snow": p.y+=dt*(30+p.v*40); p.x-=dt*(20+p.v*30); ctx.fillStyle="rgba(255,255,255,.9)"; ctx.fillRect(p.x,p.y,1.5+p.v*2,1.5+p.v*2); break;
+        case "rain": p.y+=dt*(300+p.v*200); p.x-=dt*60; ctx.strokeStyle="rgba(220,230,240,.35)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-3,p.y+10); ctx.stroke(); break;
+        case "goldleaves": p.y+=dt*(15+p.v*20); p.x-=dt*(15+p.v*20)+Math.sin(t/700+p.p)*0.4; ctx.fillStyle="rgba(240,200,80,.9)"; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(t/600+p.p); ctx.beginPath(); ctx.ellipse(0,0,3.5,1.6,0,0,6.283); ctx.fill(); ctx.restore(); break;
+        case "pollen": p.x-=dt*(6+p.v*8); p.y+=Math.sin(t/900+p.p)*0.15; ctx.fillStyle="rgba(255,250,210,.55)"; ctx.fillRect(p.x,p.y,1.6,1.6); break;
+        case "fireflies": p.x+=Math.sin(t/1300+p.p)*0.3; p.y+=Math.cos(t/1100+p.p)*0.3; if(p.y<H*0.45) p.y=H*0.45+p.v*H*0.4; ctx.fillStyle=`rgba(255,230,120,${0.3+0.5*Math.abs(Math.sin(t/500+p.p))})`; ctx.beginPath(); ctx.arc(p.x,p.y,1.6,0,6.283); ctx.fill(); break;
+        case "marshlights": if(p.v>0.25) break; p.x-=dt*4; ctx.fillStyle=`rgba(200,240,190,${0.25+0.4*Math.abs(Math.sin(t/800+p.p))})`; ctx.beginPath(); ctx.arc(p.x,H*0.66+p.y*0.2,2.4,0,6.283); ctx.fill(); break;
+        case "mist": if(p.v>0.3) break; p.x-=dt*(10+p.v*20); ctx.fillStyle="rgba(230,235,230,.07)"; ctx.beginPath(); ctx.ellipse(p.x,H*0.55+p.y*0.35,90,14,0,0,6.283); ctx.fill(); break;
+        case "wind": if(p.v>0.25) break; p.x-=dt*(120+p.v*200); ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(p.x,p.y*0.6); ctx.lineTo(p.x+30,p.y*0.6); ctx.stroke(); break;
+        case "sparkle": ctx.fillStyle=`rgba(255,255,255,${0.5*Math.max(0,Math.sin(t/300+p.p*7))})`; ctx.fillRect(p.x,H*0.67+p.y*0.12,2,1); break;
+        case "dust": p.x-=dt*3; p.y+=Math.sin(t/1500+p.p)*0.1; ctx.fillStyle="rgba(230,210,170,.18)"; ctx.fillRect(p.x,p.y,1.2,1.2); break;
+        case "ash": p.y+=dt*(8+p.v*10); p.x-=dt*(10+p.v*12); ctx.fillStyle="rgba(180,170,165,.45)"; ctx.fillRect(p.x,p.y,1.6,1.6); break;
+        case "embers": if(p.v<0.5){ p.y+=dt*(10+p.v*10); p.x-=dt*12; ctx.fillStyle="rgba(120,100,95,.5)"; ctx.fillRect(p.x,p.y,1.6,1.6); } else { p.y-=dt*(14+p.v*20); p.x-=dt*10; ctx.fillStyle=`rgba(255,${120+Math.floor(p.v*80)},40,${0.4+0.5*Math.abs(Math.sin(t/300+p.p))})`; ctx.fillRect(p.x,p.y,2,2); } break;
+      }
+      if(p.x<-100) p.x=W+Math.random()*60; if(p.x>W+120) p.x=-60; if(p.y>H+10) { p.y=-10; p.x=Math.random()*W*1.3; } if(p.y<-12) p.y=H+8;
+    }
+  }
+
+  // An original walker: a small, stout traveller with a hooded cloak, pack and staff.
+  function walker(t){
+    const s = Math.max(52, Math.min(80, H*0.24)); const x = W*0.34; const gy = groundY(x); const ph = reduce? 0.8 : t/180;
+    const bob = -Math.abs(Math.sin(ph))*s*0.025; const ink = reg.dark ? "#050506" : "#0b0c0b";
+    if(reg.glow){ const g=ctx.createRadialGradient(x+s*0.25,gy-s*0.55,2,x,gy-s*0.4,s*2.2); g.addColorStop(0,reg.glow+"cc"); g.addColorStop(0.25,reg.glow+"33"); g.addColorStop(1,reg.glow+"00"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+    if(reg.extra==="boat"){ /* walking the bank, but a boat drifts behind */ const bx = ((W*1.2 - worldX*0.35)%(W*1.6)+W*1.6)%(W*1.6)-W*0.2; const by=H*0.69; ctx.fillStyle="#3b3a33"; ctx.beginPath(); ctx.moveTo(bx-30,by); ctx.quadraticCurveTo(bx,by+10,bx+34,by-2); ctx.lineTo(bx+30,by+3); ctx.quadraticCurveTo(bx,by+12,bx-26,by+4); ctx.fill(); }
+    ctx.save(); if(reg.rim){ ctx.shadowColor=reg.rim; ctx.shadowBlur=s*0.06; } ctx.translate(x, gy+bob); ctx.fillStyle=ink; ctx.strokeStyle=ink; ctx.lineCap="round"; ctx.lineJoin="round";
+    const hipY=-s*0.34, leg=s*0.32;
+    function legAt(a, back){ ctx.globalAlpha = back?0.85:1; const kx=Math.sin(a)*leg*0.55, ky=hipY+leg*0.5; const fx=Math.sin(a)*leg*0.9, fy=Math.min(0, hipY+leg - Math.max(0,Math.cos(a+1.3))*s*0.06); ctx.lineWidth=s*0.085; ctx.beginPath(); ctx.moveTo(0,hipY); ctx.lineTo(kx,ky); ctx.lineTo(fx,fy-s*0.02); ctx.stroke(); ctx.beginPath(); ctx.ellipse(fx+s*0.04,fy-s*0.025,s*0.075,s*0.035,0,0,6.283); ctx.fill(); ctx.globalAlpha=1; }
+    const swing = Math.sin(ph)*0.55;
+    legAt(-swing, true);
+    // staff (held forward)
+    const sw = Math.sin(ph)*0.08; ctx.lineWidth=s*0.03; ctx.beginPath(); ctx.moveTo(s*0.26+Math.sin(sw)*s*0.6, -s*1.02); ctx.lineTo(s*0.3-Math.sin(sw)*s*0.2, 0); ctx.stroke();
+    // pack
+    ctx.beginPath(); ctx.ellipse(-s*0.17,-s*0.62,s*0.1,s*0.15,-0.15,0,6.283); ctx.fill(); ctx.lineWidth=s*0.025; ctx.beginPath(); ctx.moveTo(-s*0.25,-s*0.78); ctx.lineTo(-s*0.1,-s*0.8); ctx.stroke(); // bedroll
+    ctx.beginPath(); ctx.ellipse(-s*0.18,-s*0.79,s*0.11,s*0.04,0,0,6.283); ctx.fill();
+    // cloak/body
+    const fl = Math.sin(ph*1.0)*s*0.03;
+    ctx.beginPath(); ctx.moveTo(-s*0.07,-s*0.8); ctx.quadraticCurveTo(s*0.13,-s*0.82,s*0.14,-s*0.62); ctx.lineTo(s*0.16,-s*0.33); ctx.quadraticCurveTo(0,-s*0.27,-s*0.2+fl,-s*0.31); ctx.quadraticCurveTo(-s*0.14,-s*0.55,-s*0.07,-s*0.8); ctx.fill();
+    // head & hood
+    ctx.beginPath(); ctx.arc(s*0.04,-s*0.89,s*0.1,0,6.283); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s*0.05,-s*0.98); ctx.quadraticCurveTo(-s*0.16,-s*0.92,-s*0.12,-s*0.78); ctx.lineTo(-s*0.02,-s*0.82); ctx.fill();
+    ctx.beginPath(); ctx.arc(s*0.135,-s*0.885,s*0.022,0,6.283); ctx.fill(); // nose
+    // arm to staff
+    ctx.lineWidth=s*0.06; ctx.beginPath(); ctx.moveTo(s*0.05,-s*0.74); ctx.lineTo(s*0.2,-s*0.6); ctx.lineTo(s*0.27+Math.sin(sw)*s*0.25,-s*0.66); ctx.stroke();
+    legAt(swing, false);
+    ctx.restore();
+  }
+
+  function draw(t){
+    const dt = Math.min(0.05, (t-last)/1000 || 0); last=t;
+    if(!reduce) worldX += dt*38;
+    const sky = ctx.createLinearGradient(0,0,0,H*0.8); sky.addColorStop(0,reg.sky[0]); sky.addColorStop(1,reg.sky[1]); ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    if(reg.stars){ for(let i=0;i<60;i++){ const x=h2(i,1)*W, y=h2(i,2)*H*0.45; ctx.fillStyle=`rgba(255,255,255,${0.35+0.5*Math.abs(Math.sin(t/900+i))})`; ctx.fillRect(x,y,1.3,1.3); } }
+    if(reg.sun){ const g=ctx.createRadialGradient(W*0.8,H*0.22,4,W*0.8,H*0.22,90); g.addColorStop(0,reg.sun); g.addColorStop(0.18,reg.sun); g.addColorStop(0.19,reg.sun+"88"); g.addColorStop(1,reg.sun+"00"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+    if(reg.extra==="volcano"||reg.extra==="volcanoNear") extras();
+    layer(reg.far, 0.12, 11);
+    layer(reg.mid, 0.4, 2);
+    if(!(reg.extra==="volcano"||reg.extra==="volcanoNear")) extras();
+    // ground
+    ctx.fillStyle=reg.ground; ctx.beginPath(); ctx.moveTo(0,H); for(let x=0;x<=W+8;x+=8) ctx.lineTo(x,groundY(x)); ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=shade(reg.ground,-0.25); ctx.fillRect(0,H*0.93,W,H*0.07);
+    // path
+    ctx.strokeStyle=shade(reg.ground,0.12); ctx.lineWidth=3; ctx.setLineDash([14,10]); ctx.lineDashOffset=worldX; ctx.beginPath(); for(let x=0;x<=W;x+=8) ctx.lineTo(x,groundY(x)+6); ctx.stroke(); ctx.setLineDash([]);
+    trees(reg.trees);
+    walker(t);
+    drawParticles(dt,t);
+    // vignette
+    const v=ctx.createLinearGradient(0,0,0,H); v.addColorStop(0,"rgba(0,0,0,.28)"); v.addColorStop(0.3,"rgba(0,0,0,0)"); ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+  }
+  function loop(t){ draw(t); if(!reduce) requestAnimationFrame(loop); }
+  function setRegion(r, km){ if(r!==region){ region=r; reg=RG[r]; seedOff = (Object.keys(RG).indexOf(r))*1000; initParticles(); } if(reduce) draw(performance.now()); }
+  window.addEventListener("resize", resize);
+  setTimeout(()=>{ resize(); requestAnimationFrame(loop); },0);
+  return {setRegion};
+})();
+
+buildTrack(); buildRoad(); $("explore").value = Math.round(S.km); render(); celebrate();
+})();
+</script>
+
+</body></html>
