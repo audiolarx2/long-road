@@ -1,4 +1,4 @@
-src=open('src.html').read().replace('/*ROUTE*/',open('route.js').read())
+src=open('src.html').read().replace('/*ROUTE*/',open('route.js').read()+'\n'+open('../rigs/rigs.js').read())
 open('artifact.html','w').write(src)
 head='''<!doctype html>
 <html lang="en"><head>
