@@ -140,6 +140,7 @@ code{background:#0d110e;border:1px solid var(--line);border-radius:6px;padding:2
     <div class="row2"><input type="number" id="manualKm" min="0" step="0.1" inputmode="decimal" placeholder="Total km" aria-label="Total kilometres walked"><button class="btn" id="saveKm">Save total</button></div>
     <p class="muted">Shortcut link: <code id="syncUrl"></code></p>
     <div class="row2"><button class="btn ghost" id="copyUrl">Copy link</button><span class="muted" id="copied"></span></div>
+    <p class="muted" style="opacity:.6">App version 18 (29 Nov)</p>
     <div class="row2"><button class="btn warn" id="reset">Start over</button><button class="btn warn" id="resetYes" hidden>Yes, erase my progress</button></div>
   </div>
 </div>
@@ -355,7 +356,7 @@ const Scene = (function(){
   function soft(i,q,fn){ const L=SOFT[i]; const w=Math.max(1,Math.ceil(W*q)), h=Math.max(1,Math.ceil(H*q)); if(L.c.width!==w||L.c.height!==h){ L.c.width=w; L.c.height=h; } L.g.setTransform(1,0,0,1,0,0); L.g.clearRect(0,0,w,h); L.g.setTransform(q,0,0,q,0,0); const prev=ctx; ctx=L.g; fn(); ctx=prev; ctx.imageSmoothingQuality="high"; ctx.drawImage(L.c,0,0,W,H); }
   const pcv=document.createElement("canvas"), pctx=pcv.getContext("2d"), rcv=document.createElement("canvas"), rctx=rcv.getContext("2d");
   let W=0, H=0, dpr=1, region=null, reg=RG.shire, worldX=0, last=0, particles=[], clouds=[];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = false; // the walk is the point of the app, so it animates even with iOS Reduce Motion on
   const TAU = Math.PI*2;
 
   // ---- noise & colour helpers ----
