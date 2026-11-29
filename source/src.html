@@ -1133,14 +1133,17 @@ const Scene = (function(){
   function rigPerson(kind, x, y, hb, ph, lean, opts){
     const R=rigOK(kind); if(!R) return false; opts=opts||{};
     const K=KINDS[kind]||{}, h=hb*(K.scale||1)*(kind==="elf"?0.85:1), B=R.body, A=R.arm, robe=!!R.foot||!R.leg, L=R.leg;
-    const sh=B.red||[B.w*0.55,B.h*0.35], hip=B.blue||[B.w*0.55,B.h*0.8];
+    const sh=B.red||[B.w*0.55,B.h*0.35]; let hip=B.blue||[B.w*0.55,B.h*0.8];
+    const lend={elf:"legolas",gandalf:"strider"}[kind], LR = robe && !opts.seated && lend && rigOK(lend);
     const S = robe ? B.h : hip[1] + limbLen(L)*0.97, f = h/S;
+    if(LR && B.h-hip[1] < B.h*0.3) hip=[hip[0],B.h*0.56];
+    const LL = LR ? LR.leg : L, fl = LR ? (B.h-hip[1])*f*1.03/limbLen(LR.leg) : f;
     ctx.save(); ctx.translate(x,y);
     let hipY;
     if(opts.seated){ hipY=0; }
-    else if(robe){ hipY=-(B.h-hip[1])*f - Math.abs(Math.sin(ph))*h*0.02; }
+    else if(robe && !LR){ hipY=-(B.h-hip[1])*f - Math.abs(Math.sin(ph))*h*0.02; }
     else {
-      const len=limbLen(L)*f, thigh=len*0.5, shin=len*0.5;
+      const len=limbLen(LL)*fl, thigh=len*0.5, shin=len*0.5;
       const pose=p=>{ const th=0.42*Math.sin(p), bend=0.05+0.9*Math.pow(Math.max(0,Math.cos(p)),1.4), sa=th-bend; return {th,sa,ay:Math.cos(th)*thigh+Math.cos(sa)*shin}; };
       const P1=pose(ph), P2=pose(ph+Math.PI); hipY=-Math.max(P1.ay,P2.ay)+h*0.004;
       opts._legs=[P2,P1];
@@ -1148,19 +1151,19 @@ const Scene = (function(){
     const draw=()=>{
       // far side
       if(opts.seated){ if(L){ ctx.save(); ctx.translate(-h*0.02,hipY); limb(L,f,-1.35,-0.1,0.52); ctx.restore(); } }
-      else if(!robe){ ctx.save(); ctx.translate(0,hipY); limb(L,f,-opts._legs[0].th,-opts._legs[0].sa,0.5); ctx.restore(); }
+      else if(!robe||LR){ ctx.save(); ctx.translate(0,hipY); limb(LL,fl,-opts._legs[0].th,-opts._legs[0].sa,0.5); ctx.restore(); }
       const swing = opts.seated ? -0.75 : opts.hold ? -0.35+Math.sin(ph)*0.05 : 0.42*Math.sin(ph+Math.PI);
       ctx.save(); ctx.translate(0,hipY); ctx.rotate(lean||0.04);
       ctx.save(); ctx.translate((sh[0]-hip[0])*f-h*0.01,(sh[1]-hip[1])*f); ctx.rotate(opts.seated?-0.75:-0.42*Math.sin(ph)); piece(A,f,A.top[0],A.top[1]); ctx.restore();
-      if(robe && !opts.seated){ const cut=hip[1]+(B.h-hip[1])*0.15, ov=B.h*0.01, sk=Math.sin(ph)*0.16;
+      if(robe && !opts.seated){ const cut=hip[1]+(B.h-hip[1])*0.15, ov=B.h*0.01, sk=Math.sin(ph)*(LR?0.1:0.16), hem=LR ? B.h-(B.h-hip[1])*0.32 : B.h;
         piece(B,f,hip[0],hip[1],0,cut+ov);
-        ctx.save(); ctx.translate(0,(cut-hip[1])*f); ctx.transform(1,0,sk,1,0,0); piece(B,f,hip[0],cut,cut,B.h); ctx.restore(); }
+        ctx.save(); ctx.translate(0,(cut-hip[1])*f); ctx.transform(1,0,sk,1,0,0); piece(B,f,hip[0],cut,cut,hem); ctx.restore(); }
       else piece(B,f,hip[0],hip[1]);
       ctx.restore();
       // near side
       if(opts.seated){ if(L){ ctx.save(); ctx.translate(0,hipY); limb(L,f,-1.35,-0.15,0.52); ctx.restore(); } }
-      else if(robe){ [ph, ph+Math.PI].forEach(p=>{ const fx=Math.sin(p)*h*0.12+h*0.03, fy=-Math.max(0,Math.cos(p))*h*0.035; ctx.save(); ctx.translate(fx,fy); if(R.foot){ const F=R.foot; piece(F,f,F.w*0.35,F.h); } else { ctx.fillStyle="#050505"; ctx.beginPath(); ctx.ellipse(h*0.02,-h*0.012,h*0.045,h*0.016,0,0,TAU); ctx.fill(); } ctx.restore(); }); }
-      else { ctx.save(); ctx.translate(0,hipY); limb(L,f,-opts._legs[1].th,-opts._legs[1].sa,0.5); ctx.restore(); }
+      else if(robe && !LR){ [ph, ph+Math.PI].forEach(p=>{ const fx=Math.sin(p)*h*0.12+h*0.03, fy=-Math.max(0,Math.cos(p))*h*0.035; ctx.save(); ctx.translate(fx,fy); if(R.foot){ const F=R.foot; piece(F,f,F.w*0.35,F.h); } else { ctx.fillStyle="#050505"; ctx.beginPath(); ctx.ellipse(h*0.02,-h*0.012,h*0.045,h*0.016,0,0,TAU); ctx.fill(); } ctx.restore(); }); }
+      else { ctx.save(); ctx.translate(0,hipY); limb(LL,fl,-opts._legs[1].th,-opts._legs[1].sa,0.5); ctx.restore(); }
       ctx.save(); ctx.translate(0,hipY); ctx.rotate(lean||0.04);
       const ax=(sh[0]-hip[0])*f, ay=(sh[1]-hip[1])*f;
       ctx.save(); ctx.translate(ax,ay); ctx.rotate(opts.seated ? -0.75 : R.prop&&kind!=="lady" ? -0.35 : kind==="lady" ? -0.55 : 0.42*Math.sin(ph));
