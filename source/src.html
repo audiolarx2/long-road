@@ -140,7 +140,7 @@ code{background:#0d110e;border:1px solid var(--line);border-radius:6px;padding:2
     <div class="row2"><input type="number" id="manualKm" min="0" step="0.1" inputmode="decimal" placeholder="Total km" aria-label="Total kilometres walked"><button class="btn" id="saveKm">Save total</button></div>
     <p class="muted">Shortcut link: <code id="syncUrl"></code></p>
     <div class="row2"><button class="btn ghost" id="copyUrl">Copy link</button><span class="muted" id="copied"></span></div>
-    <p class="muted" style="opacity:.6">App version 19 (29 Nov)</p>
+    <p class="muted" style="opacity:.6">App version 20 (30 Nov)</p>
     <div class="row2"><button class="btn warn" id="reset">Start over</button><button class="btn warn" id="resetYes" hidden>Yes, erase my progress</button></div>
   </div>
 </div>
@@ -300,7 +300,7 @@ function celebrate(){
 $("toastOk").addEventListener("click", ()=> $("toast").hidden = true);
 
 // ---------- swipe along the road ----------
-const KM_PER_PX = 0.84; // 30% slower than the first version (1.2)
+const KM_PER_PX = 0.59; // two 30% slow-downs from the first version (1.2 -> 0.84 -> 0.59)
 let tween = null, fling = null;
 function setView(km, scenePx){
   viewKm = Math.max(0, Math.min(TOTAL, km));
@@ -820,11 +820,11 @@ const Scene = (function(){
 
   function rcvGlow(rim){ rctx.setTransform(1,0,0,1,0,0); rctx.globalCompositeOperation="source-over"; rctx.clearRect(0,0,rcv.width,rcv.height); rctx.drawImage(pcv,0,0); rctx.globalCompositeOperation="source-in"; rctx.fillStyle=rim; rctx.fillRect(0,0,rcv.width,rcv.height); rctx.globalCompositeOperation="source-over"; return rcv; }
   function figBegin(){ pctx.globalAlpha=1; pctx.globalCompositeOperation="source-over"; pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,pcv.width,pcv.height); pctx.setTransform(dpr,0,0,dpr,0,0); ctx=pctx; }
-  function figEnd(rim, ox, oy, fill){
+  function figEnd(rim, ox, oy, fill, alpha){
     ctx=mctx;
     if(fill){ pctx.save(); pctx.setTransform(1,0,0,1,0,0); pctx.globalCompositeOperation="source-atop"; pctx.fillStyle=fill; pctx.fillRect(0,0,pcv.width,pcv.height); pctx.restore(); }
 
-    mctx.save(); mctx.setTransform(1,0,0,1,0,0); mctx.globalAlpha=1; mctx.globalCompositeOperation="source-over"; mctx.filter="none"; mctx.drawImage(pcv,0,0); mctx.restore();
+    mctx.save(); mctx.setTransform(1,0,0,1,0,0); mctx.globalAlpha=alpha==null?1:alpha; mctx.globalCompositeOperation="source-over"; mctx.filter="none"; mctx.drawImage(pcv,0,0); mctx.restore();
   }
   // ---- the travelling party: original silhouettes, drawn from simple shapes ----
   // Who is on the road, and how they travel, at a given km (following the book).
@@ -1246,8 +1246,18 @@ const Scene = (function(){
     ctx.restore(); hit(kind, x-h*0.8, y-h*0.9, x+h*0.8, y); return true;
   }
   function rigStatic(kind, part, x, y, height, flip){ const R=rigOK(kind); if(!R||!R[part]) return false; const P=R[part], f=height/P.h; ctx.save(); ctx.translate(x,y); if(flip) ctx.scale(-1,1); piece(P,f,P.w/2,P.h); ctx.restore(); hit(kind, x-P.w*f/2, y-height, x+P.w*f/2, y); return true; }
+  // cast changes cross-fade: the old ensemble fades out while the new one fades in; walkers fade one by one
+  let pSig=null, pKm=0, pT0=-1e9, lastKm=0; const FA={};
   function party(t){
-    const km = curKm; const c = castFor(km);
+    const c=castFor(curKm), sig=c.mode+"|"+JSON.stringify(c.far)+"|"+c.extra.join(",");
+    if(pSig!==null && sig!==pSig){ pKm=lastKm; pT0=t; } pSig=sig;
+    const p=Math.min(1,Math.max(0,(t-pT0)/450));
+    if(p<1) partyKm(t,pKm,1-p,false);
+    partyKm(t,curKm,p,true);
+    mctx.globalAlpha=1; lastKm=curKm;
+  }
+  function partyKm(t, km, ensA, cur){
+    const c = castFor(km); mctx.globalAlpha=ensA;
     const hb = Math.max(28, Math.min(46, H*0.13));
     const ink = "#050505";
     const inkBack = reg.dark ? "#0b0b0d" : mix(reg.ground,"#050605",.7);
@@ -1258,18 +1268,18 @@ const Scene = (function(){
     const slope = x=> (groundY(x+6)-groundY(x-6))/12;
     const lean = x=> 0.06 + Math.atan(slope(x))*0.5;
     const shadow=(x,y,r)=>{ const g=mctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,"rgba(0,0,0,.3)"); g.addColorStop(1,"rgba(0,0,0,0)"); mctx.fillStyle=g; mctx.beginPath(); mctx.ellipse(x,y,r,r*0.2,0,0,TAU); mctx.fill(); };
-    if(reg.glow){ const gy=groundY(X0); const g=ctx.createRadialGradient(X0+hb*0.3,gy-hb*0.5,2,X0,gy-hb*0.4,hb*3.2); g.addColorStop(0,reg.glow+"bb"); g.addColorStop(0.22,reg.glow+"30"); g.addColorStop(1,reg.glow+"00"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+    if(cur && reg.glow){ const gy=groundY(X0); const g=ctx.createRadialGradient(X0+hb*0.3,gy-hb*0.5,2,X0,gy-hb*0.4,hb*3.2); g.addColorStop(0,reg.glow+"bb"); g.addColorStop(0.22,reg.glow+"30"); g.addColorStop(1,reg.glow+"00"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
     const rim = painted() ? "rgba(0,0,0,0)" : reg.dark ? (reg.glow? hexMix(reg.glow,"#ffffff",.2) : "#6a6f78") : mix(hz(),"#fff6e0",.45);
     const rimFar = painted() ? "rgba(0,0,0,0)" : reg.dark ? "rgba(90,90,100,.6)" : mix(hz(),"#ffffff",.3,.6);
-    places(t, hb, ink);
+    if(cur) places(t, hb, ink);
     figBegin();
     // far figures (riders, beasts)
     c.far.forEach(f=>{ for(let i=0;i<f.n;i++){ const x=W*0.06+i*hb*1.1 + Math.sin(t/3000+i)*hb*0.3, y=nearY(x)+2; const sp=rigBeast("horse",x,y,hb*0.6,t/120+i); if(sp && rigPerson("rider",sp.x,sp.y+hb*0.035,hb*0.67,0,0.02,{seated:1})) continue; const p=quadruped(x,y,hb*0.5,t/120+i,inkFar,{}); rider(p.x,p.y,hb*0.5,inkFar,"wraith"); } });
     if(c.extra.includes("oliphaunt")){ const x=((W*0.85 - t/50)%(W*1.6)+W*1.6)%(W*1.6)-W*0.3; if(!rigBeast("oliphaunt",x,nearY(x)+2,hb*2.6,t/260)) oliphaunt(x,nearY(x)+2,hb*1.15,t/200,mix("#3a3b2c",hz(),.5)); }
     if(c.extra.includes("spider")) spider(t,"#2a2a31");
-    figEnd(rimFar, 0.8, -0.8, inkFar);
+    figEnd(rimFar, 0.8, -0.8, inkFar, ensA);
     const water = c.mode==="boat"||c.mode==="raft";
-    if(water){ // a river runs across the foreground
+    if(cur && water){ // a river runs across the foreground
       const y=waterLine(); const g=ctx.createLinearGradient(0,y,0,H); g.addColorStop(0,mix(region==="river"?reg.mid.color:"#4e7189",hz(),.35)); g.addColorStop(1,mix("#22303a","#000000",.3)); ctx.fillStyle=g; ctx.fillRect(0,y,W,H-y);
       ctx.strokeStyle=mix(hz(),"#ffffff",.3,.25); ctx.lineWidth=1; for(let k=0;k<16;k++){ const yy=y+4+k*k*0.35, len=10+k*3, sp=W+60; const xs=((h2(k,9)*W*2 - worldX*(0.6+k*0.06))%sp+sp)%sp-30; ctx.beginPath(); ctx.moveTo(xs,yy); ctx.lineTo(xs+len,yy); ctx.stroke(); }
     }
@@ -1343,16 +1353,26 @@ const Scene = (function(){
         ctx.strokeStyle=ink; ctx.lineWidth=hb*0.06; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(x-hb*0.15,top+hb*0.1); ctx.lineTo(x+hb*0.12,top+hb*0.25); ctx.stroke();
         break; }
     }
+    figEnd(rim, 1.1, -0.9, ink, ensA); mctx.globalAlpha=1;
+    if(!cur) return;
+    figBegin();
     const walkers = c.mode==="walk" ? [...c.behind, {k:"frodo",dx:0}, ...c.ahead] : [...c.behind, ...c.ahead];
-    walkers.sort((a,b)=>a.dx-b.dx).forEach((f,i)=>{
-      const x=X0+f.dx*hb, y=groundY(x);
+    const dtw=FA._t==null?0:Math.min(0.1,(t-FA._t)/1000); const first=FA._t==null; FA._t=t;
+    const want={}, seen={};
+    walkers.forEach(f=>{ seen[f.k]=(seen[f.k]||0)+1; want[f.k+(seen[f.k]>1?seen[f.k]:"")]=f; });
+    Object.keys(want).forEach(k=>{ if(!FA[k]) FA[k]={a:first?1:0}; FA[k].f=want[k]; });
+    Object.keys(FA).forEach(k=>{ if(k==="_t") return; const o=FA[k], on=!!want[k]; o.a=Math.max(0,Math.min(1,o.a+(on?1:-1)*dtw/0.45)); if(!on&&o.a<=0) delete FA[k]; });
+    const walk=(f,k)=>{
+      const x=X0+f.dx*hb, y=groundY(x), off=[...k].reduce((s,ch)=>s+ch.charCodeAt(0),0)%7*0.9;
       if(f.k==="bill"){ shadow(x,y,hb*0.6); if(rigBeast("packpony",x,y,hb*0.98,ph*1.1+1)||rigBeast("pony",x,y,hb*0.95,ph*1.1+1)) return; quadruped(x,y,hb*0.8,ph*1.1+1,f.dx<0?inkBack:ink,{pony:1,packs:1}); return; }
       if(f.k==="gollum"){ if(rigCrawler("gollum",x,y,hb*0.7,ph*0.9)) return; gollum(x,y,hb*1.35,ph*0.9,ink); return; }
       shadow(x,y,hb*0.35*(KINDS[f.k].scale||1));
-      if(rigPerson(f.k,x,y,hb,ph+ i*0.9 + (f.k==="frodo"?0:0.3),lean(x),{hold:f.k==="frodo"||f.k==="gandalf"})) return;
+      if(rigPerson(f.k,x,y,hb,ph+ off + (f.k==="frodo"?0:0.3),lean(x),{hold:f.k==="frodo"||f.k==="gandalf"})) return;
       const col = (f.k==="frodo"||f.k==="sam") ? ink : inkBack;
-      person(f.k,x,y,hb,ph+ i*0.9 + (f.k==="frodo"?0:0.3),col,inkBack,lean(x));
-    });
+      person(f.k,x,y,hb,ph+ off + (f.k==="frodo"?0:0.3),col,inkBack,lean(x));
+    };
+    Object.keys(FA).filter(k=>k!=="_t").sort((a,b)=>FA[a].f.dx-FA[b].f.dx).forEach(k=>{
+      const a=FA[k].a; if(a<=0) return; pctx.globalAlpha=a; mctx.globalAlpha=a; walk(FA[k].f,k); pctx.globalAlpha=1; mctx.globalAlpha=1; });
     figEnd(rim, 1.1, -0.9, ink);
   }
 
