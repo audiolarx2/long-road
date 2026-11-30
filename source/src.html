@@ -140,7 +140,7 @@ code{background:#0d110e;border:1px solid var(--line);border-radius:6px;padding:2
     <div class="row2"><input type="number" id="manualKm" min="0" step="0.1" inputmode="decimal" placeholder="Total km" aria-label="Total kilometres walked"><button class="btn" id="saveKm">Save total</button></div>
     <p class="muted">Shortcut link: <code id="syncUrl"></code></p>
     <div class="row2"><button class="btn ghost" id="copyUrl">Copy link</button><span class="muted" id="copied"></span></div>
-    <p class="muted" style="opacity:.6">App version 22 (30 Nov)</p>
+    <p class="muted" style="opacity:.6">App version 23 (30 Nov)</p>
     <div class="row2"><button class="btn warn" id="reset">Start over</button><button class="btn warn" id="resetYes" hidden>Yes, erase my progress</button></div>
   </div>
 </div>
@@ -902,7 +902,7 @@ const Scene = (function(){
     if(c.mode==="pony" && km>=100 && km<150) c.ahead.push({k:"tom",dx:4.0});
     if(c.mode==="horse") c.ahead.push({k:"glorfindel",dx:3.2});
     if(km>=20 && km<45) c.far.push({k:"rider",dx:-5,n:1});
-    if(km>=380 && km<400) c.far.push({k:"rider",dx:-4.5,n:3});
+    if(km>=380 && km<460) c.far.push({k:"rider",dx:-4.5,n:3}); // they hunt the hobbits all the way to Weathertop
     if(km>=660 && km<725) c.far.push({k:"rider",dx:-5.5,n:4});
     if(km>=1500 && km<1540) c.extra.push("swanship");
     if(km>=1700 && km<1950) c.extra.push("log");
@@ -1143,7 +1143,7 @@ const Scene = (function(){
       ctx.strokeStyle=col; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,cy); ctx.stroke();
       for(let i=0;i<8;i++){ const a=-0.2+(i%4)*0.42+(i>=4?0.12:0)+Math.sin(t/380+i*1.7)*0.06, side=i<4?1:-1;
         ctx.save(); ctx.translate(cx+s*0.12,cy+s*0.05); ctx.scale(side,1); ctx.rotate(a); piece(Lg,f*0.75,Lg.w*0.02,Lg.h*0.25); ctx.restore(); }
-      ctx.save(); ctx.translate(cx,cy); piece(B,f,B.w*0.5,B.h*0.5); ctx.restore(); return; }
+      ctx.save(); ctx.translate(cx,cy); piece(B,f,B.w*0.5,B.h*0.5); ctx.restore(); hit("spider", cx-s*0.75, cy-s*0.45, cx+s*0.75, cy+s*0.55); return; }
     const cx=W*0.62, cy=H*0.12+Math.sin(t/1500)*H*0.03, s=H*0.14;
     ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,cy); ctx.stroke();
     ctx.lineWidth=s*0.05; ctx.lineCap="round";
@@ -1152,7 +1152,7 @@ const Scene = (function(){
     for(let i=0;i<4;i++) blob(cx-s*0.08+i*s*0.05,cy+s*0.4,s*0.02,"rgba(190,255,150,.85)");
   }
   function swanship(x,y,h,col,t){
-    const R=rigOK("swanship"); if(R){ const S=R.ship, L=h*3.2, f=L/S.w; ctx.save(); ctx.translate(x,y+Math.sin(t/800)*h*0.03); ctx.rotate(Math.sin(t/1100)*0.015); piece(S,f,S.w/2,S.h*0.8); ctx.restore(); return; }
+    const R=rigOK("swanship"); if(R){ const S=R.ship, L=h*3.2, f=L/S.w; ctx.save(); ctx.translate(x,y+Math.sin(t/800)*h*0.03); ctx.rotate(Math.sin(t/1100)*0.015); piece(S,f,S.w/2,S.h*0.8); ctx.restore(); hit("swanship", x-L/2, y-S.h*0.8*f, x+L/2, y+S.h*0.2*f); return; }
     ctx.fillStyle=mix("#f1efe6",hz(),.25); ctx.beginPath(); ctx.moveTo(x-h*1.6,y-h*0.2); ctx.quadraticCurveTo(x-h*1.2,y+h*0.15,x+h*0.6,y+h*0.1); ctx.quadraticCurveTo(x+h*1.2,y,x+h*1.1,y-h*0.5); ctx.quadraticCurveTo(x+h*1.0,y-h*1.2,x+h*1.35,y-h*1.25); ctx.lineTo(x+h*1.55,y-h*1.15); ctx.lineTo(x+h*1.3,y-h*1.1); ctx.quadraticCurveTo(x+h*1.25,y-h*0.6,x+h*0.9,y-h*0.2); ctx.lineTo(x-h*1.6,y-h*0.2); ctx.fill();
     const g=ctx.createRadialGradient(x,y-h*0.7,1,x,y-h*0.7,h*1.4); g.addColorStop(0,"rgba(255,255,240,.55)"); g.addColorStop(1,"rgba(255,255,240,0)"); ctx.fillStyle=g; ctx.fillRect(x-h*1.5,y-h*2.2,h*3,h*2.2);
     ctx.fillStyle=mix("#f6f4ea",hz(),.15); ctx.beginPath(); ctx.moveTo(x-h*0.15,y-h*0.2); ctx.lineTo(x-h*0.08,y-h*1.0); ctx.lineTo(x+h*0.08,y-h*1.0); ctx.lineTo(x+h*0.18,y-h*0.2); ctx.fill(); blob(x,y-h*1.08,h*0.08,mix("#f6f4ea",hz(),.15));
@@ -1174,7 +1174,7 @@ const Scene = (function(){
   function limbLen(p){ return p.h - p.top[1]; }
   // tap-to-name: every rigged figure records a screen box each frame
   let HITS=[], sel=null;
-  const NAMES={frodo:"Frodo",sam:"Sam",merry:"Merry",pippin:"Pippin",strider:"Strider",gandalf:"Gandalf",legolas:"Legolas",gimli:"Gimli",boromir:"Boromir",elf:"Elf",glorfindel:"Glorfindel",tom:"Tom Bombadil",faramir:"Faramir",lady:"Galadriel",farmer:"Farmer Maggot",rider:"Black Rider",gollum:"Gollum",bilbo:"Bilbo",trolls:"Stone trolls",spider:"Shelob",oliphaunt:"Oliphaunt",pony:"Pony",packpony:"Bill the pony",horse:"Horse"};
+  const NAMES={frodo:"Frodo",sam:"Sam",merry:"Merry",pippin:"Pippin",strider:"Strider",gandalf:"Gandalf",legolas:"Legolas",gimli:"Gimli",boromir:"Boromir",elf:"Elf",glorfindel:"Glorfindel",tom:"Tom Bombadil",faramir:"Faramir",lady:"Galadriel",farmer:"Farmer Maggot",rider:"Black Rider",gollum:"Gollum",bilbo:"Bilbo",trolls:"Stone trolls",spider:"Shelob",oliphaunt:"Oliphaunt",pony:"Pony",packpony:"Bill the pony",horse:"Horse",swanship:"Swan ship of Lórien"};
   function hit(kind, x0, y0, x1, y1){
     if(!NAMES[kind] || ctx.globalAlpha<0.3) return;
     const m=ctx.getTransform(), k=ctx.canvas.width/W||1, P=(x,y)=>[(m.a*x+m.c*y+m.e)/k,(m.b*x+m.d*y+m.f)/k];
@@ -1294,6 +1294,8 @@ const Scene = (function(){
     const c=castFor(curKm), sig=c.mode+"|"+JSON.stringify(c.far)+"|"+c.extra.join(",");
     if(pSig!==null && sig!==pSig){ pKm=lastKm; pT0=t; } pSig=sig;
     const p=Math.min(1,Math.max(0,(t-pT0)/450));
+    // landmarks first, so no figure from either side of a cross-fade can end up behind them
+    places(t, Math.max(28, Math.min(46, H*0.13)), "#050505"); mctx.globalAlpha=1;
     if(p<1) partyKm(t,pKm,1-p,false);
     partyKm(t,curKm,p,true);
     mctx.globalAlpha=1; lastKm=curKm;
@@ -1313,7 +1315,6 @@ const Scene = (function(){
     if(cur && reg.glow){ const gy=groundY(X0); const g=ctx.createRadialGradient(X0+hb*0.3,gy-hb*0.5,2,X0,gy-hb*0.4,hb*3.2); g.addColorStop(0,reg.glow+"bb"); g.addColorStop(0.22,reg.glow+"30"); g.addColorStop(1,reg.glow+"00"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
     const rim = painted() ? "rgba(0,0,0,0)" : reg.dark ? (reg.glow? hexMix(reg.glow,"#ffffff",.2) : "#6a6f78") : mix(hz(),"#fff6e0",.45);
     const rimFar = painted() ? "rgba(0,0,0,0)" : reg.dark ? "rgba(90,90,100,.6)" : mix(hz(),"#ffffff",.3,.6);
-    if(cur) places(t, hb, ink);
     figBegin();
     // far figures (riders, beasts)
     c.far.forEach(f=>{ for(let i=0;i<f.n;i++){ const x=W*0.05+i*hb*0.85 + Math.sin(t/3000+i)*hb*0.25, y=nearY(x)-hb*0.42; const sp=rigBeast("horse",x,y,hb*0.45,t/120+i); if(sp && rigPerson("rider",sp.x,sp.y+hb*0.026,hb*0.5,0,0.02,{seated:1})) continue; const p=quadruped(x,y,hb*0.5,t/120+i,inkFar,{}); rider(p.x,p.y,hb*0.5,inkFar,"wraith"); } });
